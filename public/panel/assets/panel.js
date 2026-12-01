@@ -518,3 +518,10 @@ document.addEventListener('click', function (e) { var t = e.target.closest('[dat
   };
   setInterval(tick, 60000); document.addEventListener('visibilitychange', tick);
 })();
+
+// Link „Usuń fakturę” z listy: rozwiń od razu sekcję usuwania na podglądzie faktury
+(function () {
+  if (location.hash !== '#usun') { return; }
+  var d = document.getElementById('usun');
+  if (d) { d.open = true; d.scrollIntoView({ block: 'center' }); }
+})();

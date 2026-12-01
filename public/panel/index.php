@@ -263,9 +263,10 @@ if ($post) {
         case 'delete':
             $inv = must_invoice($id);
             if ($inv['status'] === 'draft' || can_delete($inv)) {
+                $ostatni = $inv['status'] === 'draft' || is_last_number($inv);
                 foreach (['events', 'reminders'] as $t) db()->prepare("DELETE FROM $t WHERE invoice_id = ?")->execute([$id]);
                 db()->prepare('DELETE FROM invoices WHERE id = ?')->execute([$id]);
-                flash($inv['status'] === 'draft' ? 'Szkic usunięty.' : 'Faktura ' . $inv['number'] . ' usunięta. Ten numer wróci do użycia.');
+                flash($inv['status'] === 'draft' ? (!empty($inv['proforma']) ? 'Proforma usunięta.' : 'Szkic usunięty.') : 'Faktura ' . $inv['number'] . ' usunięta. ' . ($ostatni ? 'Ten numer wróci do użycia.' : 'W numeracji zostanie luka.'));
             }
             redirect(P . '?a=list');
         case 'ksef_send':
@@ -589,12 +590,15 @@ function save_invoice(?int $id, array $p, string $act): array {
     if ($old) {
         $set = implode(', ', array_map(fn($k) => "$k = :$k", array_keys($f)));
         $pdo->prepare("UPDATE invoices SET $set WHERE id = :id")->execute($f + ['id' => $id]);
+        // Opłacona faktura z wpłatą równą starej kwocie: wpłata idzie za nową kwotą
+        if ($old['status'] === 'paid' && (int)($old['paid_amount'] ?? 0) === (int)$old['gross'] && (int)$old['gross'] !== (int)$c['gross'])
+            $pdo->prepare('UPDATE invoices SET paid_amount = ? WHERE id = ?')->execute([$c['gross'], $id]);
         $chg = [];
         if ($old['status'] !== 'draft') {
             $ob = (array)($old['buyer'] ?? []);
             foreach (['nip' => 'NIP', 'name' => 'nazwa', 'addr1' => 'adres', 'addr2' => 'kod i miasto', 'email' => 'e-mail'] as $k => $l)
                 if (trim((string)($ob[$k] ?? '')) !== trim((string)($buyer[$k] ?? ''))) $chg[] = $l . ': ' . (trim((string)($ob[$k] ?? '')) ?: '–') . ' → ' . (trim((string)($buyer[$k] ?? '')) ?: '–');
-            if ((int)$old['gross'] !== (int)$c['gross']) $chg[] = 'kwota brutto: ' . money((int)$old['gross']) . ' → ' . money((int)$c['gross']);
+            if ((int)$old['gross'] !== (int)$c['gross']) $chg[] = 'kwota brutto: ' . money((int)$old['gross'], $old['currency'] ?? 'PLN') . ' → ' . money((int)$c['gross'], $f['currency']);
         }
         log_event($id, 'edit', $chg ? 'Zmieniono po wystawieniu: ' . implode('; ', $chg) : 'Zmiany zapisane');
     } else {
@@ -635,10 +639,14 @@ function save_invoice(?int $id, array $p, string $act): array {
     return [$id, null];
 }
 
-/** Wystawioną fakturę można usunąć tylko, gdy ma ostatni numer w miesiącu (bez dziury w numeracji) i nie jest opłacona. */
+/** Usunąć można szkic, proformę i każdą fakturę, która nie trafiła do KSeF. Faktury z KSeF się koryguje. */
 function can_delete(array $inv): bool {
     if ($inv['status'] === 'draft') return true;
-    if ($inv['status'] === 'paid' || empty($inv['ym']) || in_array((string)($inv['ksef_state'] ?? ''), ['accepted', 'pending'], true) || !empty($inv['ksef'])) return false;
+    return !in_array((string)($inv['ksef_state'] ?? ''), ['accepted', 'pending'], true) && empty($inv['ksef']);
+}
+/** Czy faktura ma ostatni numer w swoim miesiącu (usunięcie nie zrobi luki w numeracji). */
+function is_last_number(array $inv): bool {
+    if (empty($inv['ym'])) return true;
     $s = db()->prepare('SELECT MAX(seq) FROM invoices WHERE ym = ?'); $s->execute([$inv['ym']]);
     return (int)$s->fetchColumn() === (int)$inv['seq'];
 }
@@ -684,7 +692,7 @@ function import_invoices(array $list): array {
 }
 
 // Edytować można szkic oraz wystawioną (nieopłaconą) fakturę, dopóki nie trafiła do KSeF. Po wysłaniu do klienta formularz pokazuje ostrzeżenie, a historia zapisuje, co się zmieniło.
-function can_edit(array $inv): bool { return $inv['status'] === 'draft' || ($inv['status'] === 'issued' && empty($inv['ksef']) && !in_array((string)($inv['ksef_state'] ?? ''), ['accepted', 'pending'], true)); }
+function can_edit(array $inv): bool { return $inv['status'] === 'draft' || (in_array($inv['status'], ['issued', 'paid'], true) && empty($inv['ksef']) && !in_array((string)($inv['ksef_state'] ?? ''), ['accepted', 'pending'], true)); }
 
 /** Czy faktura powinna trafić do KSeF: jest token, faktura wystawiona w panelu i nie ma jeszcze numeru KSeF. */
 function ksef_required(array $inv): bool {
@@ -950,6 +958,8 @@ function view_list(): never {
                 can_edit($i) ? ['pencil', 'Edytuj', P . '?a=edit&id=' . $i['id']] : null,
                 $i['status'] !== 'draft' ? ['refresh', 'Wystaw ponownie', ['post' => 'duplicate', 'id' => $i['id']]] : null,
                 ['copy', 'Nowa faktura dla tego klienta', P . '?a=new' . (!empty($i['client_id']) ? '&client=' . $i['client_id'] : '')],
+                $i['status'] === 'draft' ? ['trash', !empty($i['proforma']) ? 'Usuń proformę' : 'Usuń szkic', ['post' => 'delete', 'id' => $i['id'], 'confirm' => (!empty($i['proforma']) ? 'Usunąć tę proformę?' : 'Usunąć ten szkic?')], ['danger' => true]]
+                    : (can_delete($i) ? ['trash', 'Usuń fakturę', P . '?a=view&id=' . $i['id'] . '#usun', ['danger' => true]] : null),
             ]))) . '</div></td></tr>';
     }
     $table = '<section class="card wide" aria-label="Lista faktur">' . $per . '<nav class="tabs" aria-label="Filtr faktur">' . $tabs . '</nav>'
@@ -1163,7 +1173,7 @@ function view_invoice(array $inv): never {
     }
     $danger = '';
     if ($inv['status'] === 'draft') $danger = $f('delete', !empty($inv['proforma']) ? 'Usuń proformę' : 'Usuń szkic', 'link', '');
-    elseif (can_delete($inv)) $danger = '<details class="more"><summary>Usuń fakturę</summary><span class="mut" style="font-size:13px;display:block;margin-bottom:10px">To ostatni numer w miesiącu, więc możesz go usunąć bez dziury w numeracji, np. po fakturze testowej. Jeśli klient już ją dostał, lepiej wystaw korektę.</span>' . $f('delete', 'Usuń fakturę ' . $inv['number'], 'btn danger') . '</details>';
+    elseif (can_delete($inv)) $danger = '<details class="more" id="usun"><summary>Usuń fakturę</summary><span class="mut" style="font-size:13px;display:block;margin-bottom:10px">' . (is_last_number($inv) ? 'To ostatni numer w miesiącu, więc zniknie bez luki w numeracji, a numer wróci do użycia.' : 'To nie jest ostatni numer w miesiącu, więc w numeracji zostanie luka. Księgowa może o nią zapytać.') . ' Usunięcia nie da się cofnąć. Jeśli klient już ją dostał, lepiej wystaw korektę.</span>' . $f('delete', 'Usuń fakturę ' . $inv['number'], 'btn danger') . '</details>';
     if ($inv['status'] === 'issued') $danger .= '<details class="more"><summary>Anuluj fakturę</summary><span class="mut" style="font-size:13px;display:block;margin-bottom:10px">Faktura zostaje w historii z numerem, ale przestaje być do zapłaty. Wysłanej fakturę lepiej skorygować.</span>' . $f('cancel', 'Anuluj fakturę', 'btn danger') . '</details>';
     $GLOBALS['pgcls'] = 'pg-inv';
     $body = '<div class="cols"><div class="wide"><div class="doc-wrap">' . invoice_doc($inv, P . '/assets/') . '</div></div>'
