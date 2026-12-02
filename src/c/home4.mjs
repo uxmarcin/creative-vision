@@ -69,6 +69,7 @@ function Form() {
     const data = { imie: d.get('n'), email: em, telefon: d.get('t') || '–', usluga: kind, wiadomosc: text || '–', strona: location.host + location.pathname, zrodlo_ruchu: src, data: new Date().toLocaleString('pl-PL', { dateStyle: 'short', timeStyle: 'short' }) };
     const body = { typ: 'ocena', admin: true, zrodlo: 'creative-vision.pl' };
     for (const k in data) body[k] = escv(data[k]);
+    try { fetch('/panel/l.php?a=form', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: em, name: d.get('n'), phone: d.get('t'), site: url, kind: d.get('u') || '', msg: String(d.get('m') || ''), mk: !!d.get('mk'), page: location.pathname, hp: d.get('_honey') || '' }), keepalive: true }); } catch {}
     const done = () => {
       try { window.cvLead && window.cvLead({ email: em, phone: d.get('t') }); } catch {}
       try { window.gtag && window.gtag('event', 'generate_lead', { form_name: 'home_wycena', usluga: kind }); } catch {}
@@ -101,6 +102,7 @@ function Form() {
       ] }),
       c('label', { children: [l('span', { children: 'Wiadomość (opcjonalnie)' }), l('textarea', { name: 'm', rows: 4, placeholder: 'Co chcesz zbudować albo poprawić? Termin i budżet, jeśli wiesz.' })] }),
       c('label', { className: 'h4-ck', children: [l('input', { type: 'checkbox', name: 'c', ...field('c') }), l('span', { children: 'Zgadzam się na kontakt w sprawie mojego zapytania.' })] }), msg('c'),
+      c('label', { className: 'h4-ck', children: [l('input', { type: 'checkbox', name: 'mk' }), l('span', { children: 'Chcę też dostawać e-mailem propozycje i informacje o ofercie Creative Vision (opcjonalnie, mogę zrezygnować w każdej chwili).' })] }),
       l('input', { type: 'text', name: '_honey', tabIndex: -1, autoComplete: 'off', 'aria-hidden': 'true', className: 'h4-hp' }),
       l('button', { className: 'h4-btn h4-full', type: 'submit', disabled: st === 'sending', children: st === 'sending' ? 'Wysyłanie…' : 'Wyślij zapytanie' }),
       st === 'err' ? c('p', { role: 'alert', className: 'h4-er', children: ['Nie udało się wysłać. Napisz bezpośrednio: ', l('a', { href: 'mailto:' + MAIL, children: MAIL })] }) : null,

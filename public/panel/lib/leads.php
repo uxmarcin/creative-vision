@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 const LEAD_STAGES = ['new' => 'Nowe', 'contact' => 'W kontakcie', 'offer' => 'Wycena wysłana', 'nego' => 'Odpowiedź', 'won' => 'Wygrane', 'lost' => 'Przegrane'];
-const LEAD_SOURCES = ['reczne' => 'Dodana ręcznie', 'mail' => 'Zapytanie mailowe', 'formularz' => 'Formularz na stronie', 'skaner' => 'Skaner stron', 'polecenie' => 'Polecenie', 'przetarg' => 'Przetarg (archiwum)', 'gielda' => 'Giełda zleceń (archiwum)', 'zapytanie' => 'Zapytanie ofertowe UE (archiwum)'];
+const LEAD_SOURCES = ['reczne' => 'Dodana ręcznie', 'mail' => 'Zapytanie mailowe', 'formularz' => 'Formularz na stronie', 'krs' => 'Nowa firma (KRS)', 'list' => 'List z kodem QR', 'skaner' => 'Skaner stron', 'polecenie' => 'Polecenie', 'przetarg' => 'Przetarg (archiwum)', 'gielda' => 'Giełda zleceń (archiwum)', 'zapytanie' => 'Zapytanie ofertowe UE (archiwum)'];
 const TENDER_CATS = ['www' => 'Strony i portale', 'shop' => 'Sklepy', 'app' => 'Aplikacje i systemy', 'design' => 'Grafika i marketing', 'other' => 'Inne'];
 /** Rodzaj przetargu po tytule i kodach CPV. */
 function tender_title(string $t): string { return preg_match('/^Polska\s*[–-]\s*[^–]{3,120}\s*[–-]\s*(.+)$/u', $t, $m) ? trim($m[1]) : $t; }
@@ -257,6 +257,8 @@ function site_audit(string $domain): array {
     $a['year'] = $years ? max($years) : null;
     $a['shop'] = (bool)preg_match('/koszyk|add-to-cart|dodaj do koszyka|woocommerce|shoper|prestashop/i', $h);
     $a['analytics'] = (bool)preg_match('/gtag\(|googletagmanager|google-analytics|fbq\(/i', $h);
+    $a['ads'] = (bool)preg_match('/AW-\d{6,}|googleadservices|googlesyndication\.com\/pagead|fbq\(\s*[\'"]init/i', $h);
+    $a['jobs'] = (bool)preg_match('/href=["\'][^"\']*(praca|kariera|career|rekrutacja)[^"\']*["\']/i', $h);
     $a['jquery_old'] = (bool)preg_match('/jquery[.-]?1\.\d/i', $h);
     $a['flash'] = (bool)preg_match('/\.swf|<embed/i', $h);
     $a['size_kb'] = (int)round(strlen($h) / 1024);
@@ -280,6 +282,9 @@ function site_audit(string $domain): array {
     if ($gen && preg_match('/wordpress\s*([0-5]\.)/i', $gen)) { $s += 10; $P[] = 'Stara wersja WordPressa (' . $gen . '): ryzyko bezpieczeństwa.'; }
     if ($a['ms'] > 3000) { $s += 5; $P[] = 'Serwer odpowiada wolno (' . round($a['ms'] / 1000, 1) . ' s).'; }
     if ($a['shop']) $P[] = 'Ma sklep internetowy: temat na UX koszyka, szybkość i konwersję.';
+    if ($a['ads'] && $a['psi'] !== null && $a['psi'] < 60) { $s += 20; array_unshift($P, 'Płaci za reklamy (wykryty tag Google Ads lub Meta), a strona ładuje się wolno: część kliknięć przepada.'); $a['burn'] = true; }
+    elseif ($a['ads']) { $s += 5; $P[] = 'Prowadzi reklamy (wykryty tag Google Ads lub Meta): ma budżet na marketing.'; }
+    if ($a['jobs']) { $s += 5; $P[] = 'Rekrutuje (zakładka z ofertami pracy): firma rośnie.'; }
     if (!$P) $P[] = 'Strona jest w niezłym stanie technicznym. Szansa raczej na redesign, UX albo kampanie, nie na ratunek.';
     $a['score'] = min(100, $s);
     return $a;
@@ -290,6 +295,19 @@ function leads_post(string $a): never {
     leads_migrate();
     $id = (int)($_POST['id'] ?? 0);
     switch ($a) {
+        case 'lead_addr':
+            outreach_migrate(); db()->prepare('UPDATE leads SET address = ?, updated = ? WHERE id = ?')->execute([trim(mb_substr((string)($_POST['address'] ?? ''), 0, 300)), now(), $id]);
+            flash('Adres zapisany.'); redirect(P . '?a=lead&id=' . $id);
+        case 'lead_offer':
+            outreach_migrate(); if (isset(OFFERS[$_POST['offer'] ?? ''])) db()->prepare('UPDATE leads SET offer = ? WHERE id = ?')->execute([(string)$_POST['offer'], $id]);
+            redirect(P . '?a=lead&id=' . $id);
+        case 'lead_letter_sent':
+            outreach_migrate(); lead_code($id);
+            db()->prepare("UPDATE leads SET letter_at = ?, stage = CASE WHEN stage = 'new' THEN 'contact' ELSE stage END, next_at = ?, next_note = ?, updated = ? WHERE id = ?")->execute([now(), date('Y-m-d', strtotime('+21 days')), 'Sprawdź, czy klient wszedł na stronę z kodu', now(), $id]);
+            flash('Zapisane. Gdy klient zostawi e-mail na stronie z kodu, maile pójdą same.'); redirect(P . '?a=lead&id=' . $id);
+        case 'lead_seq_stop':
+            outreach_migrate(); db()->prepare('UPDATE leads SET seq_at = NULL, updated = ? WHERE id = ?')->execute([now(), $id]);
+            flash('Automat wstrzymany dla tego leada.'); redirect(P . '?a=lead&id=' . $id);
         case 'lead_save':
             $v = fn($k, $n = 300) => trim(mb_substr((string)($_POST[$k] ?? ''), 0, $n));
             $f = ['name' => $v('name'), 'company' => $v('company'), 'email' => $v('email'), 'phone' => $v('phone'), 'website' => $v('website'), 'source' => isset(LEAD_SOURCES[$_POST['source'] ?? '']) ? (string)$_POST['source'] : 'reczne',
@@ -498,7 +516,7 @@ function view_lead(?array $l): never {
         . '<label class="f">Następny krok, kiedy<input class="in" type="date" name="next_at" value="' . $v('next_at') . '"></label><label class="f">Co zrobić<input class="in" name="next_note" value="' . $v('next_note') . '" placeholder="np. zadzwonić z propozycją"></label></div>'
         . '<label class="f">Notatki<textarea class="in" name="notes" rows="6">' . $v('notes') . '</textarea></label><button class="btn">Zapisz lead</button></form>';
     if (!$l) { $GLOBALS['back'] = [P . '?a=leads', 'Leady']; page('Nowy lead', 'leads', '<section class="card pad sec" style="max-width:860px">' . $form . '</section>', 'Oferty'); }
-    $id = (int)$l['id'];
+    $id = (int)$l['id']; $l = lead_full($id) ?? $l;
     $f = fn($a, $label, $cls = 'btn ghost', $extra = '') => '<form method="post" action="' . P . '?a=' . $a . '">' . csrf_field() . '<input type="hidden" name="id" value="' . $id . '">' . $extra . '<button class="' . $cls . '">' . $label . '</button></form>';
     $stages = ''; foreach (LEAD_STAGES as $k => $x) if ($k !== $l['stage']) $stages .= $f('lead_stage', $x, 'btn ghost sm', '<input type="hidden" name="stage" value="' . $k . '">');
     $quote = $l['quote_id'] ? quote_by_id((int)$l['quote_id']) : null;
@@ -519,9 +537,27 @@ function view_lead(?array $l): never {
             . '<div><span>Sprawdzone</span><span>' . e(date('d.m.Y', strtotime($au['at'] ?? 'now'))) . '</span></div></div>'
             . '<b style="font-weight:500">O czym porozmawiać</b><ul class="pts">' . $pts . '</ul>' . $f('lead_rescan', 'Sprawdź ponownie', 'link') . '</section>';
     }
+    [$tt, $tx, $tk] = lead_todo($l); $ta = '';
+    if (in_array($tk, ['letter', 'wait'], true)) {
+        $ta .= ($l['address'] !== '' ? '<a class="btn" href="' . P . '?a=lead_letter&id=' . $id . '">' . icon('download') . ' Pobierz list (PDF)</a>' : '')
+            . ($tk === 'letter' && $l['address'] !== '' ? $f('lead_letter_sent', 'List wysłany', 'btn ghost') : '')
+            . '<form class="inl" method="post" action="' . P . '?a=lead_addr">' . csrf_field() . '<input type="hidden" name="id" value="' . $id . '"><label class="f">Adres do listu<textarea class="in" name="address" rows="2" placeholder="ul. Przykładowa 1&#10;35-001 Rzeszów">' . e($l['address']) . '</textarea></label><button class="btn ghost sm">Zapisz adres</button></form>';
+    }
+    if ($tk === 'auto') $ta .= '<a class="btn ghost" href="' . P . '?a=lead_preview&id=' . $id . '&step=' . max(1, min(3, $l['seq'] + 1)) . '" target="_blank">' . icon('eye') . ' Podgląd następnego maila</a>' . ($l['seq_at'] ? $f('lead_seq_stop', 'Wstrzymaj automat', 'btn ghost') : '');
+    if ($tk !== 'auto') $ta .= '<a class="btn ghost" href="' . P . '?a=lead_preview&id=' . $id . '&step=1" target="_blank">' . icon('eye') . ' Podgląd maila powitalnego</a>';
+    $oo = ''; foreach (OFFERS as $k => $x) $oo .= '<option value="' . $k . '"' . ($k === $l['offer'] ? ' selected' : '') . '>' . e($x[0]) . '</option>';
+    $log = db()->prepare('SELECT * FROM outreach_log WHERE lead_id = ? ORDER BY id DESC LIMIT 6'); $log->execute([$id]); $lg = '';
+    foreach ($log->fetchAll() as $r) $lg .= '<li>' . e(date('d.m H:i', strtotime($r['at']))) . ' · mail ' . (int)$r['step'] . ': ' . e($r['subject']) . ($r['ok'] ? '' : ' <b class="red">nie wysłano</b>') . '</li>';
+    $cs = $l['consent'];
+    $todoBox = '<section class="card pad sec lead-todo"><span class="mut" style="font-size:14px">Co robić teraz</span><h2 style="margin:4px 0 6px">' . e($tt) . '</h2><p style="margin:0 0 14px;color:#3F3F46">' . e($tx) . '</p>'
+        . ($ta ? '<div class="acts-col">' . $ta . '</div>' : '')
+        . '<form class="inl" method="post" action="' . P . '?a=lead_offer" style="margin-top:14px">' . csrf_field() . '<input type="hidden" name="id" value="' . $id . '"><label class="f">Propozycja dla klienta (list i maile)<select class="in" name="offer" onchange="this.form.submit()">' . $oo . '</select></label></form>'
+        . '<div class="kv" style="margin-top:10px"><div><span>Zgoda na e-mail</span><span>' . (!empty($cs['revoked']) ? 'wycofana ' . e(pl_date($cs['revoked'])) : (!empty($cs['email']) ? 'tak, ' . e(pl_date($cs['email'])) : 'brak')) . '</span></div><div><span>Zgoda na telefon</span><span>' . (!empty($cs['phone']) ? 'tak, ' . e(pl_date($cs['phone'])) : 'brak') . '</span></div>'
+        . ($l['code'] !== '' ? '<div><span>Strona z kodu</span><a href="' . e(lead_url($l)) . '" target="_blank" rel="noopener">' . e(preg_replace('#^https?://#', '', lead_url($l))) . '</a></div>' : '') . ($l['letter_at'] ? '<div><span>List wysłany</span><span>' . e(pl_date($l['letter_at'])) . '</span></div>' : '') . '</div>'
+        . ($lg ? '<b style="font-weight:500;display:block;margin-top:12px">Wysłane maile</b><ul class="pts">' . $lg . '</ul>' : '') . '</section>';
     $hero = '<div class="ihero"><span class="ik">' . e(LEAD_SOURCES[$l['source']] ?? '') . ' · od ' . e(date('d.m.Y', strtotime($l['created']))) . '</span><span class="iv" style="font-size:30px">' . e($l['company'] ?: $l['name'] ?: $l['website']) . '</span>'
         . '<span class="is">' . lead_chip($l['stage']) . ($l['value'] ? '<span>' . money((int)$l['value']) . ' netto</span>' : '') . ($l['next_at'] ? '<span class="' . ($l['next_at'] <= today() ? 'late-t' : 'mut') . '">' . e(pl_date($l['next_at'])) . ': ' . e((string)$l['next_note']) . '</span>' : '') . '</span></div>';
-    $body = '<div class="cols"><div class="wide sec">' . $audit . '<section class="card pad sec"><h2>Dane i notatki</h2>' . $form . '</section></div>'
+    $body = '<div class="cols"><div class="wide sec">' . $todoBox . $audit . '<section class="card pad sec"><h2>Dane i notatki</h2>' . $form . '</section></div>'
         . '<aside class="side"><div class="card pad sec">' . $hero . '<div class="acts-col">' . $acts . '</div><details class="more"><summary>Następny krok</summary>' . $next . '</details><details class="more"><summary>Zmień etap</summary><div class="inl">' . $stages . '</div></details>'
         . '<details class="more"><summary>Usuń</summary>' . $f('lead_delete', 'Usuń lead', 'btn danger') . '</details></div></aside></div>';
     $GLOBALS['back'] = [P . '?a=leads', 'Leady']; $GLOBALS['pgcls'] = 'pg-inv';
@@ -551,6 +587,7 @@ function view_tender(int $id): never {
     page($t['src'] === 'bk' ? 'Zapytanie ofertowe' : 'Przetarg', 'leads', $body, $t['buyer']);
 }
 require_once __DIR__ . '/jobs.php';
+require_once __DIR__ . '/outreach.php';
 
 /** Gdy klient odpisze na wysłaną wycenę (z adresu, na który poszła), karta przechodzi do kolumny Odpowiedź. Sprawdzane co 5 minut w obu skrzynkach. */
 function lead_reply_check(): int {
@@ -563,7 +600,7 @@ function lead_reply_check(): int {
         $b = json_decode((string)$q['buyer'], true) ?: [];
         foreach (array_merge([(string)($b['email'] ?? '')], preg_split('/[\s,;]+/', (string)($b['cc'] ?? '')) ?: []) as $em) { $em = strtolower(trim($em)); if ($em !== '') $map[$em][$lid] = (string)$q['number']; }
     }
-    foreach (db()->query("SELECT id, email FROM leads WHERE stage = 'offer' AND email IS NOT NULL AND email != ''")->fetchAll() as $l) $map[strtolower(trim((string)$l['email']))][(int)$l['id']] = '';
+    foreach (db()->query("SELECT id, email FROM leads WHERE (stage = 'offer' OR (stage IN ('new','contact') AND seq > 0)) AND email IS NOT NULL AND email != ''")->fetchAll() as $l) $map[strtolower(trim((string)$l['email']))][(int)$l['id']] = '';
     $n = 0; $cur = mail_acc();
     foreach (['f', 'k'] as $ac) {
         mail_acc($ac); if (!inbox_enabled()) continue;
@@ -578,9 +615,9 @@ function lead_reply_check(): int {
                 if ($from === '' || str_ends_with($from, '@creative-vision.pl') || empty($map[$from])) continue;
                 $subj = mime_hdr_decode((string)($m['h']['subject'] ?? ''));
                 foreach ($map[$from] as $lid => $num) {
-                    $s = db()->prepare("UPDATE leads SET stage = 'nego', next_at = ?, next_note = ?, updated = ? WHERE id = ? AND stage = 'offer'");
+                    $s = db()->prepare("UPDATE leads SET stage = 'nego', seq_at = NULL, next_at = ?, next_note = ?, updated = ? WHERE id = ? AND stage IN ('offer','new','contact')");
                     $s->execute([today(), 'Klient odpisał' . ($num ? ' na wycenę ' . $num : '') . ': ' . mb_strimwidth($subj, 0, 90, '…'), now(), $lid]);
-                    if ($s->rowCount()) { $n++; $l = lead_by_id($lid); if ($l && function_exists('push_send')) push_send('Klient odpisał na wycenę', ($l['company'] ?: $l['name']) . ': ' . mb_strimwidth($subj, 0, 80, '…'), '/panel?a=lead&id=' . $lid, 'reply-' . $lid); }
+                    if ($s->rowCount()) { $n++; $l = lead_by_id($lid); if ($l && function_exists('push_send')) push_send('Klient odpisał', ($l['company'] ?: $l['name']) . ': ' . mb_strimwidth($subj, 0, 80, '…'), '/panel?a=lead&id=' . $lid, 'reply-' . $lid); }
                 }
             }
             unset($im);

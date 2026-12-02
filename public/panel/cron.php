@@ -26,5 +26,7 @@ $paid = run_auto_paid();
 $rec = run_recurring();
 ksef_poll_pending();
 try { run_lead_reminders(); } catch (Throwable $e) {}
+try { run_krs(); } catch (Throwable $e) {}
+try { require_once __DIR__ . '/lib/mail.php'; run_outreach(); } catch (Throwable $e) {}
 try { $books = run_books_auto(); } catch (Throwable $e) { $books = $e->getMessage(); }
 echo '{"ok":true}';
