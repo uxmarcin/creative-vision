@@ -1,7 +1,7 @@
 // Strona główna v4 (grudzień 2026): układ po audycie 8 krytyków.
 // Kolejność: hero z ceną, 3 fakty, „Z czym przychodzisz”, GoldenGun, 4 kroki, realizacje, FAQ, formularz wyceny.
 import { jsx as l, jsxs as c, Fragment as o } from 'react/jsx-runtime';
-import { useState as s } from 'react';
+import { useState as s, useRef, useEffect } from 'react';
 
 const MAKE = 'https://hook.eu1.make.com/ldtbd2r7xxo9uj5tlrbuqc34zvd3mio3';
 const FSUB = 'https://formsubmit.co/ajax/kontakt@creative-vision.pl';
@@ -43,6 +43,8 @@ const KMAP = { Sklep: 'Sklep internetowy', Strona: 'Strona firmowa', 'Przegląd 
 
 function Form() {
   const [st, setSt] = s('idle');
+  const fref = useRef(null);
+  useEffect(() => { try { const q = new URLSearchParams(location.search).get('usluga'); const m = { sklep: 'Sklep', strona: 'Strona', audyt: 'Przegląd sklepu', przeglad: 'Przegląd sklepu' }; const f = fref.current; if (m[q] && f) { const r = f.querySelector('input[name=u][value="' + m[q] + '"]'); if (r) r.checked = true; } } catch {} }, []);
   const [er, setEr] = s({});
   const field = (k) => (er[k] ? { 'aria-invalid': 'true', 'aria-describedby': 'h4e-' + k } : {});
   const msg = (k) => (er[k] ? l('span', { className: 'h4-er', id: 'h4e-' + k, children: er[k] }) : null);
@@ -85,7 +87,7 @@ function Form() {
   };
   if (st === 'ok') return l('div', { className: 'h4-form h4-ok', role: 'status', children: c(o, { children: [l('h3', { children: 'Dziękujemy, zapytanie dotarło.' }), l('p', { children: 'Odpiszemy tego samego dnia roboczego. Potem krótka rozmowa i stała wycena z harmonogramem.' })] }) });
   return c('form', {
-    className: 'h4-form', noValidate: true, onSubmit,
+    className: 'h4-form', noValidate: true, onSubmit, ref: fref,
     onFocus: () => { try { if (!window.__h4fs) { window.__h4fs = 1; window.gtag && window.gtag('event', 'form_start', { form_name: 'home_wycena' }); } } catch {} },
     children: [
       c('fieldset', { className: 'h4-kinds', children: [l('legend', { children: 'Czego potrzebujesz?' }), ...KINDS.map((k) => c('label', { children: [l('input', { type: 'radio', name: 'u', value: k }), l('span', { children: k })] }, k))] }),
@@ -160,14 +162,18 @@ export function Home4({ base = '' }) {
       c('div', { children: [l('h2', { className: 'h4-h2', children: 'Pytania przed decyzją' }), c('p', { className: 'h4-mut', children: ['Nie ma tu odpowiedzi? Zadzwoń: ', l('a', { href: TEL, children: TELT })] })] }),
       l('div', { className: 'h4-qa', children: H4_FAQ.map(([q, a]) => c('details', { children: [l('summary', { children: q }), l('p', { children: a })] }, q)) }),
     ] }) }),
-    l('section', { className: 'h4 h4-quote', id: 'wycena', children: c('div', { className: 'h4-w h4-quote-g', children: [
+    l(H4Quote, {}),
+  ] });
+}
+
+export function H4Quote({ h, title } = {}) {
+  return l('section', { className: 'h4 h4-quote', id: 'wycena', children: c('div', { className: 'h4-w h4-quote-g', children: [
       c('div', { className: 'h4-quote-t', children: [
-        l('h2', { className: 'h4-h2', children: 'Odpiszemy tego samego dnia roboczego' }),
+        l(h === 1 ? 'h1' : 'h2', { className: 'h4-h2', children: title || 'Odpiszemy tego samego dnia roboczego' }),
         l('p', { children: 'Co dalej:' }),
         l('ol', { className: 'h4-next', children: ['Odpisujemy tego samego dnia roboczego.', 'Krótka rozmowa o celu i budżecie.', 'Stała wycena z harmonogramem.'].map((t) => l('li', { children: t }, t)) }),
-        c('p', { className: 'h4-ct', children: [l('a', { href: TEL, children: TELT }), l('br', {}), l('a', { href: 'mailto:' + MAIL, children: MAIL }), l('br', {}), 'pon. do pt., 9:00 do 18:00'] }),
+        c('p', { className: 'h4-ct', children: [l('a', { href: TEL, children: TELT }), l('br', {}), l('a', { href: 'mailto:' + MAIL, children: MAIL }), l('br', {}), 'pon. do pt., 9:00 do 18:00', l('br', {}), 'Rozmawiamy przez telefon lub wideo.'] }),
       ] }),
       l(Form, {}),
-    ] }) }),
-  ] });
+    ] }) });
 }
