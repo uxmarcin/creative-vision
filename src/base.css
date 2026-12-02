@@ -1049,3 +1049,43 @@ html.cv-lock .sw>*:not(.sw-top),html.cv-lock .cv-mbar{visibility:hidden!importan
 .sw-menu a.sw-cta-btn svg{display:none}
 @media (max-width:809px){.cvcb{display:none!important}}
 .cvcb .cvcb-b,.cvcb .cvcb-b span{text-transform:none!important;letter-spacing:0!important;font-weight:400!important}
+/* ===== Jasny branding na całym serwisie (grudzień 2026, po audycie): biel, #F4F4F5, czerń, bez gradientów i mesh ===== */
+.sw{--grad:linear-gradient(90deg,#0B0B0B,#0B0B0B)!important}
+.sw .sw-gr,.sw .cv-gt,.sw [class*="sw-gr"]{background:none!important;-webkit-text-fill-color:currentColor!important;color:inherit!important}
+/* nagłówek: biały, czarny tekst */
+.sw .sw-top,.sw .sw-top.is-s,:root:has(.cv-mhs) .sw .sw-top:not(.is-s){background:#fff!important;color:#0B0B0B!important;border-bottom:1px solid #E4E4E7;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+.sw .sw-top a,.sw .sw-top .sw-logo,.sw .sw-top .sw-burger{color:#0B0B0B!important}
+.sw .sw-top .sw-logo i{background:#0B0B0B!important;color:#fff!important}
+.sw .sw-menu a.sw-cta-btn{background:#0B0B0B!important;color:#fff!important;border-color:#0B0B0B!important}
+.sw .sw-menu a.sw-cta-btn:hover{background:#fff!important;color:#0B0B0B!important}
+.sw .sw-menu a::before,.sw .sw-menu a::after{background:#0B0B0B!important}
+.sw .sw-burger{color:#0B0B0B!important}.sw .sw-burger span::before,.sw .sw-burger span::after{border-color:#0B0B0B!important;background:#0B0B0B!important}
+.sw .sw-mnav{background:#fff!important;color:#0B0B0B!important}
+.sw .sw-mnav a{color:#0B0B0B!important}
+.sw .sw-mnav .sw-mnav-b.p{background:#0B0B0B!important;color:#fff!important}
+.sw .sw-mnav .sw-mnav-b.s{border-color:#0B0B0B!important;color:#0B0B0B!important}
+.cv-mhs,.sw .cv-mhs{margin-top:0!important;padding-top:0!important}
+/* hero podstron: białe tło, bez mesh */
+.sw .cv-mhs,.sw .cv-rh{background:#fff!important;color:#0B0B0B!important;--md:rgba(11,11,11,.64)}
+.sw .cv-mhs::before,.sw .cv-mhs::after,.sw .cv-rh::before,.sw .cv-rh::after{display:none!important}
+.sw .cv-mhs canvas,.sw .cv-mesh,.sw .cv-mh-sg{display:none!important}
+.sw .cv-mhs :is(h1,h2,h3,p,span,small,b,strong,li,a,div,dd,dt,figcaption){color:inherit}
+.sw .cv-mhs :is(.lead,.sw-bc,.sw-k,.sw-eb,p){color:#52525B}
+.sw .cv-mhs h1{color:#0B0B0B!important}
+.sw .cv-mhs .sw-ob,.sw .cv-mhs .sw-ob-w{background:#0B0B0B!important;color:#fff!important;border-color:#0B0B0B!important}
+.sw .cv-mhs .sw-ob:hover{background:#fff!important;color:#0B0B0B!important}
+.sw .cv-mhs :is(.fh-card,.fh-m,.cv-ih-card,[class*="card"]){border-color:#E4E4E7!important;background:#fff!important;color:#0B0B0B!important}
+.sw .cv-mhs [style*="rgba(255"],.sw .cv-mhs .fx-grid{--ln:#E4E4E7}
+/* realizacje, case study, telefony: jasnoszare tło zamiast czerni */
+.sw :is(.rl3,.rl3-st,.gg3-dark,.gg3-shots-s,.gg3-mcta,.gg3-next,.us3-real,.fh-m.us3-ph,.on3-phs,.cvt-hn){background:#F4F4F5!important;color:#0B0B0B!important;--md:rgba(11,11,11,.64)}
+.sw :is(.rl3,.rl3-st,.gg3-dark,.gg3-shots-s,.gg3-mcta,.gg3-next,.us3-real,.on3-phs,.cvt-hn) :is(h1,h2,h3,h4,p,span,small,b,li,a,div,figcaption,dd,dt){color:inherit;border-color:#E4E4E7}
+.sw :is(.rl3,.gg3-dark,.gg3-next,.us3-real,.cvt-hn,.gg3-mcta) :is(.sw-ob,.gg3-btn,[class*="btn"]){background:#0B0B0B!important;color:#fff!important;border-color:#0B0B0B!important}
+.sw .gg3.us3.rl3w,.sw .gg3.rl3w{background:#fff!important;color:#0B0B0B!important}
+/* CTA i stopka zostają czarne, ale bez gradientów */
+.sw .sw-cta::before,.sw .cv-cta2::before{display:none!important}
+.sw .sw-f3 .sw-gr,.sw .sw-cta .sw-gr{color:#fff!important}
+.sw .sw-eb::before{background:#0B0B0B!important}
+.sw .sw-dark .sw-eb::before,.sw .sw-cta .sw-eb::before{background:#fff!important}
+
+.sw .sw-top .sw-lg,.sw .sw-mnav .sw-lg{color:#0B0B0B!important}
+.sw .cv-mhs :is(.lead,p){opacity:1!important}.sw .cv-mhs .lead{color:#52525B!important}
