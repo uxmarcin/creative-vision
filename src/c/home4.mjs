@@ -10,7 +10,7 @@ const TEL = 'tel:+48534154230', TELT = '534 154 230';
 const ARR = l('svg', { width: 20, height: 20, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 1.5, strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': 'true', children: l('path', { d: 'M5 12h14M13 6l6 6-6 6' }) });
 
 export const H4_FAQ = [
-  ['Ile kosztuje strona internetowa, a ile sklep?', 'Strona firmowa kosztuje od 4 900 zł netto, sklep internetowy od 9 900 zł netto. Cena zależy od liczby podstron, produktów i integracji. Odpisujemy tego samego dnia roboczego, a stałą wycenę z harmonogramem wysyłamy po krótkiej rozmowie.'],
+  ['Ile kosztuje strona internetowa, a ile sklep?', 'Strona firmowa kosztuje od 4 900 zł netto, sklep internetowy od 9 900 zł netto. Cena zależy od liczby podstron i produktów, a integracje są w cenie. Odpisujemy tego samego dnia roboczego, a stałą wycenę z harmonogramem wysyłamy po krótkiej rozmowie.'],
   ['Czy cena może wzrosnąć w trakcie projektu?', 'Po ustaleniu zakresu cena jest stała. Zmienia się tylko wtedy, gdy Ty zdecydujesz się rozszerzyć zakres.'],
   ['Kiedy zobaczę, jak będzie wyglądać moja strona lub sklep?', 'Zanim powstanie kod. Najpierw projektujemy układ i wygląd na komputer i telefon. Komentujesz projekt i akceptujesz każdy etap, a wdrożenie zaczynamy po Twojej akceptacji.'],
   ['Na jakiej platformie zbudujecie mój sklep?', 'Na PrestaShop. Mamy status PrestaShop Expert i na tej platformie wdrażamy sklepy. Jeśli z rozmowy wyjdzie, że lepiej pasuje Ci platforma abonamentowa, na przykład Shopify albo Shoper, powiemy to przed wyceną.'],
