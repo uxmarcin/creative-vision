@@ -1340,3 +1340,23 @@ html.cv-lock .sw>*:not(.sw-top),html.cv-lock .cv-mbar{visibility:hidden!importan
 .sw main .h4-kinds input:checked+span::before{width:16px;height:16px;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E") center/contain no-repeat}
 .sw .h4-proof li::before{display:none!important}
 .sw .k-browser::before{background-image:none!important;height:14px!important;background:#F4F4F5!important}
+/* Ikony w listach: większe i z odstępem od linii */
+.sw.sw main .gg3-find>li{padding-top:28px!important}
+.sw.sw main .gg3-find>li>svg,.sw.sw main .gg3-find>li>.gg3-ic{width:28px!important;height:28px!important;margin:0 0 16px!important;stroke-width:1.5}
+.sw.sw main .gg3-proc ol>li>svg.gg3-ic,.sw.sw main .gg3-proc ol>li>.gg3-ic{width:28px!important;height:28px!important}
+/* Bez podwójnych separatorów */
+.sw .h4-mq{border-top:0!important;border-bottom:0!important}
+.sw.sw main .h4-facts-g{border-top:0!important}
+.sw.sw main .h4-st>li:last-child,.sw.sw main .h4-facts-g>:last-child,.sw.sw main .gg3-got>li:last-child,.sw.sw main .gg3-find>li:last-child{border-bottom:0!important}
+.sw.sw main .gg3-mcta-in{border-bottom:0!important}
+.sw.sw main .h4-gg-t ul>li:last-child{border-bottom:0!important}
+.sw.sw main :is(.h4-faq,.sw-faq) details:last-of-type{border-bottom:0!important}
+/* Hero na telefonie: liczby jedna pod drugą zamiast 3 kolumn */
+@container (max-width:1000px){
+.sw main .h4-proof{grid-template-columns:1fr!important;gap:14px!important;margin:32px 0 40px!important}
+.sw main .h4-proof li{display:flex!important;align-items:baseline;gap:14px}
+.sw main .h4-proof b{min-width:64px}
+}
+/* Ikony w kartach usług: 28 px */
+.sw.sw main svg.fx-ic,.sw.sw main .fx-ic svg{width:28px!important;height:28px!important}
+.sw.sw main .h4-find>li:last-child{border-bottom:0!important}
