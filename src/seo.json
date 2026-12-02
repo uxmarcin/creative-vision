@@ -1,7 +1,7 @@
 {
  "kontakt": {
-  "title": "Kontakt i bezpłatna wycena tego samego dnia | Creative Vision",
-  "description": "Napisz, czego potrzebujesz: strona, sklep, aplikacja lub audyt UX. Odpiszemy w 1 dzień roboczy, wycenę z harmonogramem otrzymasz tego samego dnia."
+  "title": "Kontakt i bezpłatna wycena projektu | Creative Vision",
+  "description": "Napisz, czego potrzebujesz: strona, sklep, aplikacja lub audyt UX. Odpiszemy tego samego dnia roboczego."
  },
  "o-nas": {
   "title": "O nas: agencja User Experience z Rzeszowa | Creative Vision",
@@ -65,7 +65,7 @@
  },
  "index": {
   "title": "Agencja interaktywna: strony i sklepy www | Creative Vision",
-  "description": "Agencja interaktywna z Rzeszowa. Projekt zobaczysz przed wdrożeniem, wycenę tego samego dnia. Strona od 4 900 zł, sklep od 5 990 zł netto."
+  "description": "Agencja interaktywna z Rzeszowa. Projekt zobaczysz przed wdrożeniem, odpowiedź tego samego dnia roboczego. Strona od 4 900 zł, sklep od 9 900 zł netto."
  },
  "strony-internetowe-rzeszow": {
   "title": "Strony internetowe Rzeszów: tworzenie stron www",
@@ -73,7 +73,7 @@
  },
  "sklepy-internetowe-rzeszow": {
   "title": "Sklepy internetowe Rzeszów i sklepy online | Creative Vision",
-  "description": "Agencja sklepów internetowych z Rzeszowa: projekt UX, wdrożenie PrestaShop, BLIK, InPost, migracja i SEO. Sklepy online od 5 990 zł netto. Wycena tego samego dnia."
+  "description": "Agencja sklepów internetowych z Rzeszowa: projekt UX, wdrożenie PrestaShop, BLIK, InPost, migracja i SEO. Sklepy online od 9 900 zł netto. Odpowiedź tego samego dnia roboczego."
  },
  "wiedza__ile-kosztuje-sklep-internetowy": {
   "title": "Ile kosztuje sklep internetowy w 2026? | Creative Vision",
@@ -101,15 +101,15 @@
  },
  "uslugi__sklepy-internetowe": {
   "title": "Tworzenie sklepów internetowych | Creative Vision",
-  "description": "Projektowanie i tworzenie sklepów internetowych na PrestaShop: projekt UX w Figmie, BLIK, InPost, migracja. Status PrestaShop Expert. Od 5 990 zł netto."
+  "description": "Projektowanie i tworzenie sklepów internetowych na PrestaShop: projekt UX w Figmie, BLIK, InPost, migracja. Status PrestaShop Expert. Od 9 900 zł netto."
  },
  "agencja-ecommerce": {
   "title": "Agencja e-commerce: projekt i wdrożenie | Creative Vision",
-  "description": "Agencja e-commerce dla sklepów z całej Polski: strategia, projekt UX/UI, wdrożenie na PrestaShop, migracja, audyt i opieka. Wycena tego samego dnia."
+  "description": "Agencja e-commerce dla sklepów z całej Polski: strategia, projekt UX/UI, wdrożenie na PrestaShop, migracja, audyt i opieka. Odpowiedź tego samego dnia roboczego."
  },
  "wiedza__cennik": {
   "title": "Cennik stron i sklepów internetowych 2026 | Creative Vision",
-  "description": "Strona firmowa od 4 900 zł netto, sklep od 5 990 zł netto, opieka od 490 zł netto/mies. Co zawiera cena, od czego zależy i jak wygląda wycena."
+  "description": "Strona firmowa od 4 900 zł netto, sklep od 9 900 zł netto, opieka od 490 zł netto/mies. Co zawiera cena, od czego zależy i jak wygląda wycena."
  },
  "wiedza__jak-wybrac-agencje-e-commerce": {
   "title": "Jak wybrać agencję e-commerce? 10 pytań | Creative Vision",
@@ -117,7 +117,7 @@
  },
  "uslugi__sklepy-prestashop": {
   "title": "Agencja PrestaShop: tworzenie sklepów | Creative Vision",
-  "description": "Tworzenie sklepów PrestaShop od projektu UX w Figmie po wdrożenie. Status PrestaShop Expert. Od 5 990 zł netto, wycena tego samego dnia."
+  "description": "Tworzenie sklepów PrestaShop od projektu UX w Figmie po wdrożenie. Status PrestaShop Expert. Od 9 900 zł netto, wycena tego samego dnia."
  },
  "uslugi__strony-dla-firm-budowlanych": {
   "title": "Strona internetowa dla firmy budowlanej | Creative Vision",

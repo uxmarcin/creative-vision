@@ -41,7 +41,7 @@ const ORG = {
   address: { '@type': 'PostalAddress', streetAddress: 'ul. Pańska 13A', addressLocality: 'Rzeszów', addressRegion: 'podkarpackie', addressCountry: 'PL' },
   areaServed: [{ '@type': 'Country', name: 'Polska' }, { '@type': 'City', name: 'Rzeszów' }],
   knowsAbout: ['Projektowanie stron internetowych', 'Sklepy internetowe', 'PrestaShop', 'E-commerce', 'Projektowanie UX/UI', 'Aplikacje mobilne', 'Audyt UX'],
-  priceRange: 'strona od 4 900 zł netto, sklep od 5 990 zł netto',
+  priceRange: 'strona od 4 900 zł netto, sklep od 9 900 zł netto',
 };
 // katalog usług z cenami: te same fakty co na stronach usług
 ORG.hasOfferCatalog = { '@type': 'OfferCatalog', name: 'Usługi Creative Vision', itemListElement: Object.entries(SVC).filter(([k]) => !/rzeszow|agencja/.test(k)).map(([k, v]) => { const m = /od ([\d ]+) zł/.exec(v.price || ''); const o = { '@type': 'Offer', itemOffered: { '@type': 'Service', name: v.t, url: SITE + '/uslugi/' + k } }; if (m) o.priceSpecification = { '@type': 'PriceSpecification', minPrice: +m[1].replace(/ /g, ''), priceCurrency: 'PLN', valueAddedTaxIncluded: false }; return o; }) };
@@ -50,8 +50,8 @@ const WEBSITE = { '@type': 'WebSite', '@id': SITE + '/#website', url: SITE + '/'
 const plain = (t) => String(t || '').replace(/\*/g, '');
 const crumbs = (list) => ({ '@type': 'BreadcrumbList', itemListElement: list.map(([name, url], i) => ({ '@type': 'ListItem', position: i + 1, name, item: SITE + url })) });
 // mobilny pasek kontaktu: telefon jednym dotknięciem i wycena (tylko na telefonach)
-const MBAR = '<nav class="cv-mbar" aria-label="Szybki kontakt"><a href="tel:+48534154230">Zadzwoń</a><a href="/kontakt" class="pri">Bezpłatna wycena</a></nav>'
-  + '<style>.cv-mbar{display:none}@media (max-width:809px){.cv-mbar{display:grid;grid-template-columns:1fr 1.7fr;gap:8px;position:fixed;left:0;right:0;bottom:0;z-index:40;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:#000;border-top:1px solid rgba(255,255,255,.14);transform:translateY(110%);visibility:hidden;transition:transform .35s cubic-bezier(.2,.7,.2,1),visibility .35s}.cv-mbar.on{transform:none;visibility:visible}.cv-mbar a{display:flex;align-items:center;justify-content:center;gap:10px;min-height:48px;padding:0 12px;font:600 13px/1 Jost,system-ui,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:#fff;text-decoration:none;border:1px solid rgba(255,255,255,.4);border-radius:0}.cv-mbar a.pri{background:#fff;color:#0B0B0B;border-color:#fff}.cv-mbar a.pri::after{content:"→";letter-spacing:0}.cv-mbar a:focus-visible{outline:2px solid #fff;outline-offset:3px}body{padding-bottom:calc(68px + env(safe-area-inset-bottom))}body:has(.sw-ck) .cv-mbar,body:has(.sw-mnav.on) .cv-mbar{display:none}}@media (prefers-reduced-motion:reduce){.cv-mbar{transition:none}}</style>';
+const MBAR = '<nav class="cv-mbar" aria-label="Szybki kontakt"><a href="tel:+48534154230">Zadzwoń</a><a href="/kontakt" class="pri">Wyceń projekt</a></nav>'
+  + '<style>.cv-mbar{display:none}@media (max-width:809px){.cv-mbar{display:grid;grid-template-columns:1fr 1.7fr;gap:8px;position:fixed;left:0;right:0;bottom:0;z-index:40;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:#000;border-top:1px solid rgba(255,255,255,.14);transform:translateY(110%);visibility:hidden;transition:transform .35s cubic-bezier(.2,.7,.2,1),visibility .35s}.cv-mbar.on{transform:none;visibility:visible}.cv-mbar a{display:flex;align-items:center;justify-content:center;gap:10px;min-height:48px;padding:0 12px;font:400 16px/1 Jost,system-ui,sans-serif;letter-spacing:0;text-transform:none;color:#fff;text-decoration:none;border:1px solid rgba(255,255,255,.4);border-radius:0}.cv-mbar a.pri{background:#fff;color:#0B0B0B;border-color:#fff}.cv-mbar a:focus-visible{outline:2px solid #fff;outline-offset:3px}body{padding-bottom:calc(68px + env(safe-area-inset-bottom))}body:has(.sw-ck) .cv-mbar,body:has(.sw-mnav.on) .cv-mbar{display:none}}@media (prefers-reduced-motion:reduce){.cv-mbar{transition:none}}</style>';
 // wymiary obrazów z nagłówków plików (PNG, JPEG, WebP), żeby przeglądarka znała proporcje przed pobraniem
 const dimCache = new Map();
 function imgDims(src) {
@@ -173,7 +173,7 @@ ${p.path === '/wiedza/cennik' ? '<script src="/fx/tabs.js?v=2611162330" defer></
 <script>document.addEventListener('click',function(e){if(window.__cvH)return;var b=e.target.closest&&e.target.closest('.sw-burger');if(!b)return;var n=document.querySelector('.sw-mnav');if(!n)return;var o=!n.classList.contains('on');n.classList.toggle('on',o);b.classList.toggle('on',o);b.setAttribute('aria-expanded',o);document.documentElement.classList.toggle('cv-lock',o);if(o)window.__cvY=scrollY},true)</script>
 ${p.path === '/' ? '<script src="/fx/offer.js?v=2611171225" defer></script><script src="/fx/greview.js?v=2611171120" defer></script>' : ''}
 <script src="/fx/case.js?v=2611171435" defer></script><script src="/fx/callback.js?v=2611171832" defer></script>
-${p.path === '/kontakt' ? '' : MBAR}
+${p.path === '/kontakt' ? '' : p.path === '/' ? MBAR.replace('href="/kontakt"', 'href="#wycena"') : MBAR}
 </body>
 </html>
 `;
@@ -211,7 +211,7 @@ fs.copyFileSync(path.join(ROOT, 'src/polityka-cookies.html'), path.join(OUT, 'po
     .replace(/<meta name="description" content="[^"]*">/, '<meta name="description" content="Wszystkie podstrony creative-vision.pl w jednym miejscu: oferta, realizacje, poradniki i informacje o firmie.">')
     .replace('https://creative-vision.pl/polityka-cookies', 'https://creative-vision.pl/mapa-strony')
     .replace('</style>', '.mp{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:40px 56px;margin-top:40px}.mp h2{margin-top:0}.mp ul{list-style:none;padding:0;margin:0}.mp li{margin:0 0 10px}@media (max-width:700px){.mp{grid-template-columns:1fr}}</style>')
-    .replace(/<main>[\s\S]*<\/main>/, `<main><p class="k">Creative Vision</p><h1>Mapa strony</h1><p>Wszystkie podstrony w jednym miejscu: oferta, realizacje, poradniki i informacje o firmie.</p><div class="mp">${cols}</div><div class="b"><a class="p" href="/kontakt">Bezpłatna wycena</a><a class="s" href="/">Strona główna</a></div></main>`)
+    .replace(/<main>[\s\S]*<\/main>/, `<main><p class="k">Creative Vision</p><h1>Mapa strony</h1><p>Wszystkie podstrony w jednym miejscu: oferta, realizacje, poradniki i informacje o firmie.</p><div class="mp">${cols}</div><div class="b"><a class="p" href="/kontakt">Wyceń projekt</a><a class="s" href="/">Strona główna</a></div></main>`)
     .replace(/<script>document\.getElementById\('ck'\)[\s\S]*?<\/script>\n?/, '');
   fs.writeFileSync(path.join(OUT, 'mapa-strony.html'), t);
 }
@@ -232,15 +232,15 @@ const price = (v) => (v.price || '').replace(/ netto$/, ' netto');
 fs.writeFileSync(path.join(OUT, 'llms.txt'), [
   '# Creative Vision',
   '',
-  '> Studio projektowe z Rzeszowa (ul. Pańska 13A). Projektujemy od UX i wdrażamy strony internetowe dla firm, sklepy internetowe i aplikacje mobilne, prowadzimy audyty UX sklepów i opiekę po starcie. Pracujemy zdalnie z firmami z całej Polski, w Rzeszowie także na miejscu. Bezpłatna wycena z harmonogramem tego samego dnia.',
+  '> Studio projektowe z Rzeszowa (ul. Pańska 13A). Projektujemy od UX i wdrażamy strony internetowe dla firm, sklepy internetowe i aplikacje mobilne, prowadzimy audyty UX sklepów i opiekę po starcie. Pracujemy zdalnie z firmami z całej Polski, w Rzeszowie także na miejscu. Odpowiedź tego samego dnia roboczego.',
   '',
   'Kontakt: kontakt@creative-vision.pl, +48 534 154 230. NIP 7952514299.',
   'Audyty UX sklepów prowadzimy w serwisie https://www.uxaudyt.pl',
   '',
   '## Najważniejsze fakty',
   '- Obszar działania: cała Polska (praca zdalna). Spotkania prowadzimy online.',
-  '- Ceny: strona firmowa od 4 900 zł netto, sklep internetowy od 5 990 zł netto, opieka od 490 zł netto miesięcznie; aplikacje mobilne i audyty UX wyceniane indywidualnie. Szczegóły: ' + SITE + '/wiedza/cennik',
-  '- Wycena: bezpłatna, z harmonogramem, tego samego dnia. Odpowiedź na wiadomość: tego samego dnia (pn–pt 9:00–18:00).',
+  '- Ceny: strona firmowa od 4 900 zł netto, sklep internetowy od 9 900 zł netto, opieka od 490 zł netto miesięcznie; aplikacje mobilne i audyty UX wyceniane indywidualnie. Szczegóły: ' + SITE + '/wiedza/cennik',
+  '- Wycena: bezpłatna, z harmonogramem, tego samego dnia. Odpowiedź na wiadomość: tego samego dnia roboczego (pon. do pt., 9:00 do 18:00).',
   '- Cena jest stała po ustaleniu zakresu. Na wdrożoną stronę lub sklep: 12 miesięcy gwarancji na naprawę błędów. Szkolenie z obsługi panelu jest w cenie strony i sklepu.',
   '- Sklepy wdrażamy na PrestaShop (status PrestaShop Expert w programie partnerskim PrestaShop). Przy wyborze platformy doradzamy też inne rozwiązania (np. Shopify, Shoper, WooCommerce), ale na nich nie wdrażamy sklepów.',
   '- Każdy projekt prowadzi jeden projektant UX; studio ma 13 lat doświadczenia w projektowaniu produktów cyfrowych (m.in. B2B: budownictwo, logistyka, medycyna).',
