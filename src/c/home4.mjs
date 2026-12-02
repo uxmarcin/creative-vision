@@ -33,9 +33,9 @@ const STEPS = [
 ];
 
 const CASES = [
-  ['bzimny.com', 'Strona firmowa · Rzeszów', '/img/case-bzimny.webp', '/realizacje/bzimny'],
-  ['JCTP Academy', 'Strona szkoleniowa · Rzeszów', '/img/case-jctp-academy.webp', '/realizacje/jctp-academy'],
-  ['Tekma', 'Strona aplikacji', '/img/case-tekma.webp', '/realizacje/tekma'],
+  ['GoldenGun', 'Sklep z biżuterią · PrestaShop 9', '/img/gg7-hero.webp', '/img/gg6-mobile-hero.webp', '/realizacje/goldengun', 'Audyt UX i nowy sklep'],
+  ['bzimny.com', 'Strona firmowa · Rzeszów', '/img/bzimny-hero.webp', '/img/bzimny-mobile-hero.webp', '/realizacje/bzimny', 'Pakiety z płatnością online'],
+  ['JCTP Academy', 'Strona szkoleniowa · Rzeszów', '/img/jctp-hero.webp', '/img/jctp-mobile-terminy.webp', '/realizacje/jctp-academy', 'Zapisy z zaliczką online'],
 ];
 
 const KINDS = ['Sklep', 'Strona', 'Przegląd sklepu', 'Inne'];
@@ -111,35 +111,52 @@ function Form() {
   });
 }
 
+const CL = ['GoldenGun', 'bzimny.com', 'JCTP Academy', 'Tekma', '4Clubbers', 'Bud-Mad', 'Sztuka Wykończeń'];
+const PH = (src, alt, extra = {}) => l('div', { className: 'k-phone', children: l('img', { src, alt, width: 1170, height: 2532, ...extra }) });
+const IX = (n, t) => c('p', { className: 'h4-ix', children: [l('b', { children: n }), t] });
+const H2 = (a, b2) => c('h2', { className: 'h4-h2', children: [a, ' ', l('span', { className: 'mu', children: b2 })] });
+
 export function Home4({ base = '' }) {
   const b = base;
+  useEffect(() => {
+    try {
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) return;
+      const els = document.querySelectorAll('.h4 :is(.h4-ix,.h4-h2,.h4-rows li,.h4-facts-g>div,.h4-st li,.h4-cg li,.h4-gg-ph>*)');
+      els.forEach((e, i) => { const r = e.getBoundingClientRect(); if (r.top < innerHeight) return; e.classList.add('k-rv'); e.style.transitionDelay = (i % 4) * 70 + 'ms'; });
+      const io = new IntersectionObserver((en) => en.forEach((x) => { if (x.isIntersecting) { x.target.classList.add('is-in'); io.unobserve(x.target); } }), { rootMargin: '0px 0px -8% 0px' });
+      els.forEach((e) => e.classList.contains('k-rv') && io.observe(e));
+    } catch {}
+  }, []);
   return c(o, { children: [
     c('section', { className: 'h4 h4-hero', children: c('div', { className: 'h4-w h4-hero-g', children: [
       c('div', { className: 'h4-hero-t', children: [
+        c('p', { className: 'h4-av', children: [l('i', {}), 'Odpisujemy tego samego dnia roboczego'] }),
         l('p', { className: 'h4-eb', children: 'Sklepy na PrestaShop i strony firmowe · Rzeszów' }),
         l('h1', { children: 'Strona i sklep, które zobaczysz, zanim zapłacisz za kod.' }),
         l('p', { className: 'h4-lead', children: 'Strony firmowe od 4 900 zł netto, sklepy na PrestaShop od 9 900 zł netto. Projekt klikasz na telefonie, a za wdrożenie płacisz dopiero po jego akceptacji.' }),
-        c('div', { className: 'h4-cta', children: [l('a', { className: 'h4-btn', href: '#wycena', children: 'Wyceń projekt' }), l('a', { className: 'h4-link', href: b + '/realizacje/goldengun', children: 'Zobacz sklep GoldenGun' })] }),
-        l('ul', { className: 'h4-proof', children: ['5,0 w Google', 'PrestaShop Expert', '13 lat projektowania', 'Odpisujemy tego samego dnia roboczego'].map((t) => l('li', { children: t }, t)) }),
+        c('div', { className: 'h4-cta', children: [c('a', { className: 'h4-btn', href: '#wycena', children: ['Wyceń projekt', ARR] }), l('a', { className: 'h4-link', href: b + '/realizacje/goldengun', children: 'Zobacz sklep GoldenGun' })] }),
+        l('ul', { className: 'h4-proof', children: [['5,0', 'ocena w Google'], ['13', 'lat projektowania'], ['52', 'ustalenia w audycie GoldenGun']].map(([n, t]) => c('li', { children: [l('b', { children: n }), l('span', { children: t })] }, t)) }),
       ] }),
       c('figure', { className: 'h4-hero-ph', children: [
-        c('div', { className: 'h4-phones', children: [l('img', { src: '/img/gg6-mobile-hero.webp', alt: 'Sklep GoldenGun na telefonie: strona główna', width: 1170, height: 2532, fetchPriority: 'high' }), l('img', { src: '/img/gg6-mobile-produkt.webp', alt: 'Sklep GoldenGun na telefonie: karta produktu', width: 1170, height: 2532 })] }),
+        c('div', { className: 'h4-phones', children: [PH('/img/gg6-mobile-hero.webp', 'Sklep GoldenGun na telefonie: strona główna', { fetchPriority: 'high' }), PH('/img/gg6-mobile-produkt.webp', 'Sklep GoldenGun na telefonie: karta produktu'), PH('/img/gg6-m-koszyk.webp', 'Sklep GoldenGun na telefonie: koszyk')] }),
         l('figcaption', { children: 'Projekt sklepu GoldenGun na telefonie. Swój projekt przeklikasz tak samo, zanim zapłacisz za kod.' }),
       ] }),
     ] }) }),
+    l('div', { className: 'h4-mq', 'aria-label': 'Nasi klienci', children: l('div', { className: 'h4-w', children: CL.map((n) => l('span', { children: n }, n)) }) }),
     l('section', { className: 'h4 h4-facts', 'aria-label': 'Jak rozliczamy projekt', children: l('div', { className: 'h4-w h4-facts-g', children: [
-      ['Za wdrożenie płacisz po akceptacji projektu', 'Najpierw przeklikujesz prototyp na swoim telefonie. Dopiero potem budujemy.'],
-      ['Stała cena po ustaleniu zakresu', 'Cenę i harmonogram dostajesz na piśmie. Bez dopłat w trakcie.'],
-      ['12 miesięcy gwarancji', 'Błędy po starcie poprawiamy bez dodatkowych kosztów.'],
-    ].map(([h, p]) => c('div', { children: [l('h2', { children: h }), l('p', { children: p })] }, h)) }) }),
+      ['0 zł', 'Za wdrożenie płacisz po akceptacji projektu', 'Najpierw przeklikujesz prototyp na swoim telefonie. Dopiero potem budujemy.'],
+      ['1 cena', 'Stała cena po ustaleniu zakresu', 'Cenę i harmonogram dostajesz na piśmie. Bez dopłat w trakcie.'],
+      ['12 mies.', 'Gwarancji po starcie', 'Błędy po starcie poprawiamy bez dodatkowych kosztów.'],
+    ].map(([n, h, p]) => c('div', { children: [l('b', { className: 'h4-big', children: n }), l('h2', { children: h }), l('p', { children: p })] }, h)) }) }),
     l('section', { className: 'h4 h4-offer', children: c('div', { className: 'h4-w', children: [
-      l('h2', { className: 'h4-h2', children: 'Z czym przychodzisz?' }),
-      l('ul', { className: 'h4-rows', children: OFFER.map(([h, p, pr, href]) => l('li', { children: c('a', { href: b + href, children: [c('span', { className: 't', children: [l('b', { children: h }), l('span', { children: p })] }), l('span', { className: 'pr', children: pr }), ARR] }) }, h)) }),
+      IX('01', 'Oferta'), H2('Z czym przychodzisz?', 'Cena od razu, bez ukrytych kosztów.'),
+      l('ul', { className: 'h4-rows', children: OFFER.map(([h, p, pr, href], i) => l('li', { children: c('a', { href: b + href, children: [l('span', { className: 'n', children: '0' + (i + 1) }), c('span', { className: 't', children: [l('b', { children: h }), l('span', { children: p })] }), l('span', { className: 'pr', children: pr }), ARR] }) }, h)) }),
       l('p', { className: 'h4-mut', children: 'Jeśli lepszy dla Ciebie będzie Shopify albo Shoper, powiemy to przed wyceną.' }),
     ] }) }),
     l('section', { className: 'h4 h4-gg', children: c('div', { className: 'h4-w h4-gg-g', children: [
       c('div', { className: 'h4-gg-t', children: [
-        l('p', { className: 'h4-eb', children: 'Realizacja · sklep z biżuterią · PrestaShop 9' }),
+        IX('02', 'Realizacja · sklep z biżuterią · PrestaShop 9'),
+        l('b', { className: 'h4-big h4-gg-n', 'aria-hidden': 'true', children: '52' }),
         l('h2', { className: 'h4-h2', children: 'GoldenGun: 52 rzeczy, które blokowały zakupy' }),
         l('p', { className: 'h4-lead', children: 'Tak wygląda nasz audyt. Trzy z 7 krytycznych ustaleń:' }),
         l('ol', { className: 'h4-find', children: ['BLIK był schowany, a raty zaznaczone domyślnie.', 'Przy cenie z VAT stał napis „Łącznie Netto”.', 'Koszyk na telefonie nie pokazywał produktów.'].map((t) => l('li', { children: t }, t)) }),
@@ -147,21 +164,24 @@ export function Home4({ base = '' }) {
         l('a', { className: 'h4-link', href: b + '/realizacje/goldengun', children: 'Zobacz całą realizację' }),
       ] }),
       c('div', { className: 'h4-gg-ph', children: [
-        l('img', { src: '/img/gg6-mobile-produkt.webp', alt: 'GoldenGun na telefonie: produkt', width: 1170, height: 2532, loading: 'lazy' }),
-        l('img', { src: '/img/gg6-m-koszyk.webp', alt: 'GoldenGun na telefonie: koszyk', width: 1170, height: 2532, loading: 'lazy' }),
-        l('img', { src: '/img/gg6-m-potwierdzenie.webp', alt: 'GoldenGun na telefonie: potwierdzenie zamówienia', width: 1170, height: 2532, loading: 'lazy' }),
+        PH('/img/gg6-mobile-produkt.webp', 'GoldenGun na telefonie: produkt', { loading: 'lazy' }),
+        PH('/img/gg6-m-koszyk.webp', 'GoldenGun na telefonie: koszyk', { loading: 'lazy' }),
+        PH('/img/gg6-m-potwierdzenie.webp', 'GoldenGun na telefonie: potwierdzenie zamówienia', { loading: 'lazy' }),
       ] }),
     ] }) }),
     l('section', { className: 'h4 h4-steps', children: c('div', { className: 'h4-w', children: [
-      l('h2', { className: 'h4-h2', children: 'Najpierw klikasz, potem płacisz' }),
-      l('ol', { className: 'h4-st', children: STEPS.map(([h, p], i) => c('li', { children: [l('span', { className: 'n', children: String(i + 1) }), l('h3', { children: h }), l('p', { children: p })] }, h)) }),
+      IX('03', 'Proces'), H2('Najpierw klikasz,', 'potem płacisz.'),
+      l('ol', { className: 'h4-st', children: STEPS.map(([h, p], i) => c('li', { children: [l('span', { className: 'n', children: '0' + (i + 1) }), l('h3', { children: h }), l('p', { children: p })] }, h)) }),
     ] }) }),
     l('section', { className: 'h4 h4-cases', children: c('div', { className: 'h4-w', children: [
-      c('div', { className: 'h4-head', children: [l('h2', { className: 'h4-h2', children: 'Nasze realizacje' }), l('a', { className: 'h4-link', href: b + '/realizacje', children: 'Wszystkie realizacje' })] }),
-      l('ul', { className: 'h4-cg', children: CASES.map(([h, p, img, href]) => l('li', { children: c('a', { href: b + href, children: [l('img', { src: img, alt: '', width: 1400, height: 933, loading: 'lazy' }), l('b', { children: h }), l('span', { children: p })] }) }, h)) }),
+      IX('04', 'Realizacje'),
+      c('div', { className: 'h4-head', children: [H2('Nasze realizacje.', 'Prawdziwe ekrany, nie wizualizacje.'), l('a', { className: 'h4-link', href: b + '/realizacje', children: 'Wszystkie realizacje' })] }),
+      l('ul', { className: 'h4-cg', children: CASES.map(([h, p, img, mob, href, tag]) => l('li', { children: c('a', { href: b + href, children: [
+        c('div', { className: 'k-stage', children: [l('span', { className: 'k-tag', children: tag }), l('div', { className: 'k-browser', children: l('img', { src: img, alt: 'Strona ' + h + ' na komputerze', loading: 'lazy' }) }), PH(mob, 'Strona ' + h + ' na telefonie', { loading: 'lazy' })] }),
+        l('b', { children: h }), l('span', { children: p })] }) }, h)) }),
     ] }) }),
     l('section', { className: 'h4 h4-faq', children: c('div', { className: 'h4-w h4-faq-g', children: [
-      c('div', { children: [l('h2', { className: 'h4-h2', children: 'Pytania przed decyzją' }), c('p', { className: 'h4-mut', children: ['Nie ma tu odpowiedzi? Zadzwoń: ', l('a', { href: TEL, children: TELT })] })] }),
+      c('div', { children: [IX('05', 'Pytania'), l('h2', { className: 'h4-h2', children: 'Pytania przed decyzją' }), c('p', { className: 'h4-mut', children: ['Nie ma tu odpowiedzi? Zadzwoń: ', l('a', { href: TEL, children: TELT })] })] }),
       l('div', { className: 'h4-qa', children: H4_FAQ.map(([q, a]) => c('details', { children: [l('summary', { children: q }), l('p', { children: a })] }, q)) }),
     ] }) }),
     l(H4Quote, {}),
