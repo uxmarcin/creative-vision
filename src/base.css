@@ -1090,3 +1090,13 @@ html.cv-lock .sw>*:not(.sw-top),html.cv-lock .cv-mbar{visibility:hidden!importan
 .sw .sw-top .sw-lg,.sw .sw-mnav .sw-lg{color:#0B0B0B!important}
 .sw .cv-mhs :is(.lead,p){opacity:1!important}.sw .cv-mhs .lead{color:#52525B!important}
 .sw .sw-f3-mid{display:none!important}.sw .sw-f3-legal{margin-top:56px!important}
+/* bez tęczowych akcentów: linie czarne/szare, poświaty wyłączone */
+.gg3{--gg-g:linear-gradient(90deg,#0B0B0B,#0B0B0B)!important;--gg-gr:linear-gradient(90deg,#0B0B0B,#0B0B0B)!important}
+.of3{--g:linear-gradient(90deg,#0B0B0B,#0B0B0B)!important}
+.of3-line,.of3-line::before,.of3-line::after{background:#0B0B0B!important}
+.cv-tab-l label::before{background:#0B0B0B!important}
+.gg3-proc li::before{background:#0B0B0B!important}
+.gg3-shots::before,.gg3-md::before,.gg3-mob figure::before,.gg3-mq figure::before,.rl3-st::before,.sw .sw-ct-m .im.cv-st::before,.sw .sw-mnav::before,.of3-ic::before,.of3-im::before,.of3-im::after{display:none!important}
+.sw .gg3 .sw-gr,.sw .gg3 [class*="gr"]:not(.gg3-grid):not(.gg3-gr-keep){-webkit-text-fill-color:currentColor}
+.sw :is(.sw-line,.gg3-ln,.gg3-axis){background:#E4E4E7!important}
+.gg3-find::after,.sw .sw-mnav::after{display:none!important}.sw b{background-image:none}
