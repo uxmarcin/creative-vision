@@ -1137,3 +1137,4 @@ html.cv-lock .sw>*:not(.sw-top),html.cv-lock .cv-mbar{visibility:hidden!importan
 .sw :is(small,.tag b,.cv-fm-cap){font-size:14px!important}
 .sw :is(.cv-pr-c,.cvt-pc,.h4-rows) b,.sw .h4-rows .pr{font-variant-numeric:tabular-nums}
 .sw .sw-hx .fh-m img,.sw .fh-m.us3-ph img{object-fit:contain!important;object-position:center!important;padding:28px;background:#F4F4F5}
+.sw .cvt-ie img.ph{object-fit:contain!important;background:#F4F4F5;padding:20px}

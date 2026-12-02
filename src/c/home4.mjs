@@ -10,7 +10,7 @@ const TEL = 'tel:+48534154230', TELT = '534 154 230';
 const ARR = l('svg', { width: 20, height: 20, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 1.5, strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': 'true', children: l('path', { d: 'M5 12h14M13 6l6 6-6 6' }) });
 
 export const H4_FAQ = [
-  ['Ile kosztuje strona internetowa, a ile sklep?', 'Strona firmowa kosztuje od 4 900 zł netto, sklep internetowy od 9 900 zł netto. Cena zależy od liczby podstron i produktów, a integracje są w cenie. Odpisujemy tego samego dnia roboczego, a stałą wycenę z harmonogramem wysyłamy po krótkiej rozmowie.'],
+  ['Ile kosztuje strona internetowa, a ile sklep?', 'Strona firmowa kosztuje od 4 900 zł netto, sklep internetowy od 9 900 zł netto. Strony mają pakiety do 10, 20 i 50 podstron, sklepy pakiety Start, Rozwój i Pro (od 9 900 do 22 900 zł netto). Teksty piszemy my. Odpisujemy tego samego dnia roboczego, a stałą wycenę z harmonogramem wysyłamy po krótkiej rozmowie.'],
   ['Czy cena może wzrosnąć w trakcie projektu?', 'Po ustaleniu zakresu cena jest stała. Zmienia się tylko wtedy, gdy Ty zdecydujesz się rozszerzyć zakres.'],
   ['Kiedy zobaczę, jak będzie wyglądać moja strona lub sklep?', 'Zanim powstanie kod. Najpierw projektujemy układ i wygląd na komputer i telefon. Komentujesz projekt i akceptujesz każdy etap, a wdrożenie zaczynamy po Twojej akceptacji.'],
   ['Na jakiej platformie zbudujecie mój sklep?', 'Na PrestaShop. Mamy status PrestaShop Expert i na tej platformie wdrażamy sklepy. Jeśli z rozmowy wyjdzie, że lepiej pasuje Ci platforma abonamentowa, na przykład Shopify albo Shoper, powiemy to przed wyceną.'],
@@ -19,7 +19,7 @@ export const H4_FAQ = [
 ];
 
 const OFFER = [
-  ['Potrzebuję sklepu', 'Sklep na PrestaShop z BLIK-iem i InPostem. Projekt akceptujesz przed kodem.', 'od 9 900 zł netto', '/uslugi/sklepy-internetowe'],
+  ['Potrzebuję sklepu', 'Sklep na PrestaShop z BLIK-iem i InPostem, gotowy do 2 tygodni od akceptacji projektu.', 'od 9 900 zł netto', '/uslugi/sklepy-internetowe'],
   ['Potrzebuję strony firmowej', 'Strona, po której klient dzwoni albo pisze. Stała cena i termin przed startem.', 'od 4 900 zł netto', '/uslugi/strony-firmowe'],
   ['Mam sklep, który słabo sprzedaje', 'Bezpłatny przegląd: w 48 h nagrywamy wideo o tym, co blokuje zakupy. Pełny audyt od 2 990 zł netto, odliczany od projektu.', 'przegląd za 0 zł', '/uslugi/audyt-ux'],
   ['Opieka po starcie', 'Aktualizacje sprawdzamy najpierw na kopii sklepu. Kopie zapasowe i rozwój, kiedy go potrzebujesz.', 'od 540 zł netto / mies.', '/uslugi/opieka'],
