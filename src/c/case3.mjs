@@ -191,7 +191,7 @@ const OF = [
     ['Audyt UX', '/uslugi/audyt-ux', 'art-ux-karty-produktu', 'Klienci wchodzą, oglądają i wychodzą bez zakupu?', 'Sprawdzamy sklep oczami klienta i dajemy listę poprawek od tych, które dadzą najwięcej. Od 1 900 zł netto.'],
     ['Aplikacje mobilne', '/uslugi/aplikacje-mobilne', 'art-ile-kosztuje-aplikacja-mobilna', 'Masz pomysł na aplikację?', 'Od warsztatu i prototypu po pierwszą wersję na iOS i Android.']]],
   ['Opieka i rozwój', [
-    ['Opieka nad stroną i sklepem', '/uslugi/opieka', 'art-moduly-prestashop', 'Nie chcesz martwić się aktualizacjami?', 'Aktualizacje, kopie zapasowe i nowe funkcje, kiedy ich potrzebujesz. Od 490 zł netto miesięcznie.'],
+    ['Opieka nad stroną i sklepem', '/uslugi/opieka', 'art-moduly-prestashop', 'Nie chcesz martwić się aktualizacjami?', 'Aktualizacje, kopie zapasowe i nowe funkcje, kiedy ich potrzebujesz. Od 540 zł netto miesięcznie.'],
     ['SEO techniczne', '/uslugi/opieka', 'art-sklep-a-zakupy-przez-asystentow-ai', 'Chcesz, żeby Google i asystenci AI rozumieli Twoją ofertę?', 'Szybsze ładowanie, porządne adresy i dane strukturalne. Oferta czytelna dla Google i ChatGPT.'],
     ['Agencja e-commerce', '/agencja-ecommerce', 'art-jak-wybrac-agencje-e-commerce', 'Potrzebujesz partnera na dłużej?', 'Co miesiąc planujemy, mierzymy i wdrażamy kolejne poprawki w Twoim sklepie.']]]
 ];

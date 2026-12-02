@@ -14,7 +14,7 @@ export const H4_FAQ = [
   ['Czy cena może wzrosnąć w trakcie projektu?', 'Po ustaleniu zakresu cena jest stała. Zmienia się tylko wtedy, gdy Ty zdecydujesz się rozszerzyć zakres.'],
   ['Kiedy zobaczę, jak będzie wyglądać moja strona lub sklep?', 'Zanim powstanie kod. Najpierw projektujemy układ i wygląd na komputer i telefon. Komentujesz projekt i akceptujesz każdy etap, a wdrożenie zaczynamy po Twojej akceptacji.'],
   ['Na jakiej platformie zbudujecie mój sklep?', 'Na PrestaShop. Mamy status PrestaShop Expert i na tej platformie wdrażamy sklepy. Jeśli z rozmowy wyjdzie, że lepiej pasuje Ci platforma abonamentowa, na przykład Shopify albo Shoper, powiemy to przed wyceną.'],
-  ['Co dzieje się po publikacji?', 'Przez 12 miesięcy w ramach gwarancji naprawiamy błędy we wdrożonej stronie lub sklepie. Jeśli chcesz, zajmujemy się też aktualizacjami, kopiami zapasowymi i rozwojem w ramach opieki od 490 zł netto miesięcznie.'],
+  ['Co dzieje się po publikacji?', 'Przez 12 miesięcy w ramach gwarancji naprawiamy błędy we wdrożonej stronie lub sklepie. Jeśli chcesz, zajmujemy się też aktualizacjami, kopiami zapasowymi i rozwojem w ramach opieki od 540 zł netto miesięcznie.'],
   ['Czy pracujecie z firmami spoza Rzeszowa?', 'Tak, z całej Polski. Rozmawiamy przez telefon albo wideo, a projekt oglądasz i komentujesz w przeglądarce.'],
 ];
 
@@ -22,7 +22,7 @@ const OFFER = [
   ['Potrzebuję sklepu', 'Sklep na PrestaShop z BLIK-iem i InPostem. Projekt akceptujesz przed kodem.', 'od 9 900 zł netto', '/uslugi/sklepy-internetowe'],
   ['Potrzebuję strony firmowej', 'Strona, po której klient dzwoni albo pisze. Stała cena i termin przed startem.', 'od 4 900 zł netto', '/uslugi/strony-firmowe'],
   ['Mam sklep, który słabo sprzedaje', 'Bezpłatny przegląd: w 48 h nagrywamy wideo o tym, co blokuje zakupy. Pełny audyt od 2 990 zł netto, odliczany od projektu.', 'przegląd za 0 zł', '/uslugi/audyt-ux'],
-  ['Opieka po starcie', 'Aktualizacje sprawdzamy najpierw na kopii sklepu. Kopie zapasowe i rozwój, kiedy go potrzebujesz.', 'od 490 zł netto / mies.', '/uslugi/opieka'],
+  ['Opieka po starcie', 'Aktualizacje sprawdzamy najpierw na kopii sklepu. Kopie zapasowe i rozwój, kiedy go potrzebujesz.', 'od 540 zł netto / mies.', '/uslugi/opieka'],
 ];
 
 const STEPS = [

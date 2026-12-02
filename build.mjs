@@ -239,7 +239,7 @@ fs.writeFileSync(path.join(OUT, 'llms.txt'), [
   '',
   '## Najważniejsze fakty',
   '- Obszar działania: cała Polska (praca zdalna). Spotkania prowadzimy online.',
-  '- Ceny: strona firmowa od 4 900 zł netto, sklep internetowy od 9 900 zł netto, opieka od 490 zł netto miesięcznie; aplikacje mobilne i audyty UX wyceniane indywidualnie. Szczegóły: ' + SITE + '/wiedza/cennik',
+  '- Ceny: strona firmowa od 4 900 zł netto, sklep internetowy od 9 900 zł netto, opieka od 540 zł netto miesięcznie; aplikacje mobilne i audyty UX wyceniane indywidualnie. Szczegóły: ' + SITE + '/wiedza/cennik',
   '- Wycena: bezpłatna, z harmonogramem, tego samego dnia. Odpowiedź na wiadomość: tego samego dnia roboczego (pon. do pt., 9:00 do 18:00).',
   '- Cena jest stała po ustaleniu zakresu. Na wdrożoną stronę lub sklep: 12 miesięcy gwarancji na naprawę błędów. Szkolenie z obsługi panelu jest w cenie strony i sklepu.',
   '- Sklepy wdrażamy na PrestaShop (status PrestaShop Expert w programie partnerskim PrestaShop). Przy wyborze platformy doradzamy też inne rozwiązania (np. Shopify, Shoper, WooCommerce), ale na nich nie wdrażamy sklepów.',

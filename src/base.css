@@ -1100,3 +1100,40 @@ html.cv-lock .sw>*:not(.sw-top),html.cv-lock .cv-mbar{visibility:hidden!importan
 .sw .gg3 .sw-gr,.sw .gg3 [class*="gr"]:not(.gg3-grid):not(.gg3-gr-keep){-webkit-text-fill-color:currentColor}
 .sw :is(.sw-line,.gg3-ln,.gg3-axis){background:#E4E4E7!important}
 .gg3-find::after,.sw .sw-mnav::after{display:none!important}.sw b{background-image:none}
+/* ===== poprawki lead UI (grudzień 2026) ===== */
+.sw .sw-hx .fh-m{background:#F4F4F5!important}
+.sw aside.tip{border-image:none!important;border-left:2px solid #0B0B0B!important}
+.sw .gg3-nums b{background:none!important;-webkit-text-fill-color:#0B0B0B!important;color:#0B0B0B!important}
+.sw .gg3-axis>i{height:1px!important;background:#0B0B0B!important}
+.sw .gg3-art.gg3-tilt,.sw .sw-art-cover,.sw .im[style]{background:#F4F4F5!important}
+.sw .cvt-gw>div,.sw .gg3-mails{background:#F4F4F5!important}
+.sw .sw-be{background:#F4F4F5!important}
+.sw .sw-hx-a .cvt-ha{background:none!important;padding:0}
+.sw .us3-real .sw-k{color:#52525B!important}
+.sw :is(a,button,summary,input,select,textarea,[tabindex]):focus-visible{outline:2px solid #0B0B0B!important;outline-offset:3px}
+.sw :is(.h4-quote,.sw-f3) :is(a,button):focus-visible{outline-color:#fff!important}
+.sw{--fs-h1:clamp(36px,3.9vw,56px);--fs-h2:clamp(28px,2.8vw,40px)}
+.sw main h1{font-size:var(--fs-h1)!important;line-height:1.06!important;letter-spacing:-.02em!important;font-weight:500!important}
+.sw main :is(.sw-h2,.h4-h2,section>h2,.gg3-sec h2,.rl3 h2){font-size:var(--fs-h2)!important;line-height:1.12!important;font-weight:500!important}
+.sw main article h2{font-size:clamp(24px,2vw,30px)!important}
+@media (max-width:809px){.sw main h1{font-size:clamp(32px,9vw,38px)!important}}
+.sw :is(.gg3 dt,.tag b,aside.tip b,.cv-pr-l,.rl4-k,.rl3 .sw-k,.sw-ck-k,.sw-ck-btn,.sw-ck-re){text-transform:none!important;letter-spacing:0!important;font-weight:400!important;font-size:14px!important}
+.sw .sw-bc{opacity:1!important;font-size:14px;color:#52525B}
+.sw .cvt-gw h3{font-weight:500!important}
+.sw :is(.rl3-sc,.gg3,.sw-hx) img:is(.d,.m){box-shadow:0 1px 0 #E4E4E7,0 16px 40px -16px rgba(11,11,11,.22)!important}
+@media (min-width:810px){.sw .sw-nav{height:80px!important}}
+.sw .sw-k::before{display:none!important}
+.sw .sw-f3{background:#0B0B0B!important;border-top:1px solid rgba(255,255,255,.12)}
+.sw .us3-gets svg,.sw .fx-ic,.sw .fx-ic svg,.sw .gg3-find svg{width:20px!important;height:20px!important}
+.sw .cvt-pc.hl{background:#fff!important;color:#0B0B0B!important;box-shadow:inset 0 2px 0 #0B0B0B}
+.sw .cvt-pc.hl *{color:inherit!important}
+.sw .rl3-st{padding-block:48px}
+.sw .rl3-st img.d{transition:transform .3s}.sw .rl3-st:hover img.d{transform:translateY(-4px)}
+@media (prefers-reduced-motion:reduce){.sw .rl3-st:hover img.d{transform:none}}
+.sw .gg3 img{outline:1px solid #E4E4E7}
+@media(max-width:809px){.sw .sw-posts{gap:24px}.sw .sw-post{display:grid;grid-template-columns:96px 1fr;column-gap:16px}.sw .sw-post .im{grid-row:span 3;aspect-ratio:1;margin:0}}
+.sw main :is(p,li,dd){line-height:1.6}
+.sw main :is(article,.gg3-txt,.sw-faq,.h4-qa) :is(p,li){font-size:17px}
+.sw :is(small,.tag b,.cv-fm-cap){font-size:14px!important}
+.sw :is(.cv-pr-c,.cvt-pc,.h4-rows) b,.sw .h4-rows .pr{font-variant-numeric:tabular-nums}
+.sw .sw-hx .fh-m img,.sw .fh-m.us3-ph img{object-fit:contain!important;object-position:center!important;padding:28px;background:#F4F4F5}
