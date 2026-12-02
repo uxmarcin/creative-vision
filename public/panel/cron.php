@@ -13,7 +13,6 @@ header('Content-Type: application/json; charset=utf-8');
 if (isset($_GET['mail'])) {
     require_once __DIR__ . '/lib/imap.php'; require_once __DIR__ . '/lib/mail.php';
     $n = 0; try { $n = push_mail_check(); } catch (Throwable $e) {}
-    $jb = 0; try { $jb = run_jobs(); } catch (Throwable $e) { $jb = $e->getMessage(); }
     try { lead_reply_check(); } catch (Throwable $e) {}
     echo '{"ok":true}'; exit;
 }
@@ -26,6 +25,6 @@ $r = run_reminders();
 $paid = run_auto_paid();
 $rec = run_recurring();
 ksef_poll_pending();
-try { $tn = run_tenders(); run_lead_reminders(); } catch (Throwable $e) { $tn = $e->getMessage(); }
+try { run_lead_reminders(); } catch (Throwable $e) {}
 try { $books = run_books_auto(); } catch (Throwable $e) { $books = $e->getMessage(); }
 echo '{"ok":true}';

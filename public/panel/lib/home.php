@@ -28,7 +28,7 @@ function view_home(): never {
     $qSentM = (int)db()->query("SELECT COUNT(*) FROM quotes WHERE substr(sent_at, 1, 7) = '" . $ym . "'")->fetchColumn();
     $qDone = (int)db()->query("SELECT COUNT(*) FROM quotes WHERE status IN ('accepted', 'invoiced')")->fetchColumn();
     $qAll = (int)db()->query("SELECT COUNT(*) FROM quotes WHERE status IN ('sent', 'accepted', 'invoiced', 'rejected', 'expired')")->fetchColumn();
-    $tNew = count(array_filter(db()->query("SELECT * FROM tenders WHERE status = 'new' AND score >= 50 AND src IN ('bzp','ted','bk') AND (deadline IS NULL OR deadline = '' OR deadline >= date('now'))")->fetchAll(), fn($t) => !tender_quote($t)));
+    $tNew = 0;
     $unread = unseen_total();
 
     // ---------- lista „skup się dziś”: najważniejsze najpierw ----------
@@ -62,14 +62,14 @@ function view_home(): never {
     $focus = '';
     foreach ($todo as $t) $focus .= '<li class="hf-i t-' . $t['tone'] . '">' . (($lg = client_logo($t['cid'] ?? null)) ? '<span class="hf-ic hf-logo"><img src="' . e($lg) . '" alt=""></span>' : '<span class="hf-ic">' . icon($t['ic']) . '</span>') . '<a class="hf-tx" href="' . e($t['href']) . '"><b>' . e($t['title']) . '</b><span>' . e($t['sub']) . '</span></a><a class="btn ghost sm" href="' . e($t['href']) . '">' . e($t['cta']) . '</a><span class="hf-go">' . icon('arrow') . '</span></li>';
     $focusHtml = '<section class="card hf"><div class="hf-h"><h2>Skup się dziś</h2><span class="mut">' . ($todo ? count($todo) + $more . ' ' . plural(count($todo) + $more, 'sprawa', 'sprawy', 'spraw') : 'Czysto') . '</span></div>'
-        . ($todo ? '<ul class="hf-l">' . $focus . '</ul>' . ($more ? '<p class="hf-more mut">I jeszcze ' . $more . ' mniej pilnych.</p>' : '') : '<div class="hf-empty">' . icon('check') . '<b>Na dziś nic pilnego.</b><span>Dobry moment, żeby przejrzeć przetargi albo napisać do klienta, który dawno się nie odzywał.</span><a class="btn sm" href="' . P . '?a=leads&t=tenders">Przejrzyj przetargi</a></div>') . '</section>';
+        . ($todo ? '<ul class="hf-l">' . $focus . '</ul>' . ($more ? '<p class="hf-more mut">I jeszcze ' . $more . ' mniej pilnych.</p>' : '') : '<div class="hf-empty">' . icon('check') . '<b>Na dziś nic pilnego.</b><span>Dobry moment, żeby sprawdzić skanerem strony firm z okolicy albo napisać do klienta, który dawno się nie odzywał.</span><a class="btn sm" href="' . P . '?a=leads&t=scan">Skaner stron</a></div>') . '</section>';
     $kpi = fn($t, $v, $s, $href, $cls = '') => '<a class="card hk' . $cls . '" href="' . $href . '"><span class="hk-t">' . $t . '</span><span class="hk-v">' . $v . '</span><span class="hk-s">' . $s . '</span></a>';
     $kpis = '<div class="hks">'
         . $kpi('Do zapłaty od klientów', money($open), (count($late) ? '<span class="red">' . count($late) . ' po terminie</span>' : 'Nikt nie zalega') . ($openFx ? ' · faktury w walutach po kursie NBP' : ''), P . '?a=list&t=open', ' dark')
         . $kpi('Wpłynęło w ' . mb_strtolower(pl_month((int)date('n'), true)), money($paidM), $lastPaid ? 'Ostatnio: ' . e(mb_strimwidth((string)($lastPaid['buyer']['name'] ?? ''), 0, 26, '…')) : 'Jeszcze nic', P . '?a=list&t=paid')
         . $kpi('Otwarte leady', money($pipe), count($leads) . ' ' . plural(count($leads), 'lead', 'leady', 'leadów') . (count($due) ? ' · <span class="red">' . count($due) . ' na dziś</span>' : ''), P . '?a=leads')
         . $kpi('Wyceny w tym miesiącu', (string)$qSentM, $qAll ? (int)round($qDone / $qAll * 100) . '% wszystkich przyjętych' : 'wysłane do klientów', P . '?a=quotes')
-        . $kpi('Pasujące przetargi', (string)$tNew, 'ocena 50 lub więcej', P . '?a=leads&t=tenders')
+        . $kpi('Nowe leady w tym miesiącu', (string)(int)db()->query("SELECT COUNT(*) FROM leads WHERE substr(created, 1, 7) = '" . $ym . "'")->fetchColumn(), 'z formularzy, maili, skanera i poleceń', P . '?a=leads')
         . '</div>';
     $sales = '<section class="card hs"><div class="hf-h"><h2>Sprzedaż netto</h2>' . ($delta !== null ? '<span class="hs-d ' . ($delta >= 0 ? 'up' : 'down') . '">' . ($delta >= 0 ? '+' : '') . $delta . '% do poprzedniego miesiąca</span>' : '') . '</div>'
         . '<div class="hs-v">' . money($cur) . '<span class="mut"> w tym miesiącu</span></div><div class="hb-w">' . $bars . '</div></section>';
@@ -107,6 +107,6 @@ function view_notifs(): never {
         $li .= '<li class="nt-i' . ((int)$r['seen'] ? '' : ' new') . '"><span class="hf-ic">' . icon($ic((string)$r['tag'])) . '</span><a class="hf-tx" href="' . e((string)$r['url']) . '"><b>' . e((string)$r['title']) . '</b><span>' . e((string)$r['body']) . '</span></a><span class="nt-t">' . date('H:i', strtotime((string)$r['at'])) . '</span></li>';
     }
     $push = '<section class="card pad sec"><div class="hrow" style="flex-wrap:wrap"><span class="mut" style="font-size:14px;flex:1;min-width:220px">Te same powiadomienia mogą przychodzić na telefon i Maca, także przy zablokowanym ekranie. Włącz je na każdym urządzeniu.</span><button type="button" class="btn ghost sm" data-pushon>' . icon('bell') . ' Włącz na tym urządzeniu</button></div></section>';
-    $body = '<section class="card"><ul class="nt-l">' . ($li ?: '<li class="hf-empty">' . icon('bell') . '<b>Na razie cisza.</b><span>Tu zobaczysz nowe maile, otwarcia i wpłaty faktur, odpowiedzi na wyceny, przypomnienia o leadach i nowe przetargi.</span></li>') . '</ul></section>' . $push;
+    $body = '<section class="card"><ul class="nt-l">' . ($li ?: '<li class="hf-empty">' . icon('bell') . '<b>Na razie cisza.</b><span>Tu zobaczysz nowe maile, otwarcia i wpłaty faktur, odpowiedzi na wyceny i przypomnienia o leadach.</span></li>') . '</ul></section>' . $push;
     page('Powiadomienia', 'notif', $body, 'Co się dzieje');
 }

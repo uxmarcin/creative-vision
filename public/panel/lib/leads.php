@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 const LEAD_STAGES = ['new' => 'Nowe', 'contact' => 'W kontakcie', 'offer' => 'Wycena wysłana', 'nego' => 'Odpowiedź', 'won' => 'Wygrane', 'lost' => 'Przegrane'];
-const LEAD_SOURCES = ['reczne' => 'Dodana ręcznie', 'mail' => 'Zapytanie mailowe', 'przetarg' => 'Przetarg', 'gielda' => 'Giełda zleceń', 'zapytanie' => 'Zapytanie ofertowe UE', 'skaner' => 'Skaner stron', 'polecenie' => 'Polecenie'];
+const LEAD_SOURCES = ['reczne' => 'Dodana ręcznie', 'mail' => 'Zapytanie mailowe', 'formularz' => 'Formularz na stronie', 'skaner' => 'Skaner stron', 'polecenie' => 'Polecenie', 'przetarg' => 'Przetarg (archiwum)', 'gielda' => 'Giełda zleceń (archiwum)', 'zapytanie' => 'Zapytanie ofertowe UE (archiwum)'];
 const TENDER_CATS = ['www' => 'Strony i portale', 'shop' => 'Sklepy', 'app' => 'Aplikacje i systemy', 'design' => 'Grafika i marketing', 'other' => 'Inne'];
 /** Rodzaj przetargu po tytule i kodach CPV. */
 function tender_title(string $t): string { return preg_match('/^Polska\s*[–-]\s*[^–]{3,120}\s*[–-]\s*(.+)$/u', $t, $m) ? trim($m[1]) : $t; }
@@ -30,6 +30,7 @@ function leads_migrate(): void {
         db()->exec("UPDATE leads SET stage = 'new' WHERE stage = 'offer' AND quote_id IN (SELECT id FROM quotes WHERE status = 'draft')"); }
     db()->exec("UPDATE tenders SET status = 'review' WHERE status = 'saved'");
     if (setting('bk_clean_1') === '') { foreach (db()->query("SELECT id, title, cpv FROM tenders WHERE src = 'bk' AND status = 'new'")->fetchAll() as $r) if (tender_cat((string)$r['title'], (string)$r['cpv']) === 'other' && !preg_match('/stron|sklep|aplikac|platform|portal|serwis|system|oprogramow|ux|ui|www|internet|e-commerce|wzornicz/iu', (string)$r['title'])) db()->prepare("UPDATE tenders SET status = 'hidden' WHERE id = ?")->execute([$r['id']]); set_setting('bk_clean_1', '1'); }
+    if (setting('tenders_off_1') === '') { db()->exec("UPDATE tenders SET status = 'hidden' WHERE status != 'hidden'"); db()->exec("DELETE FROM leads WHERE source IN ('przetarg','zapytanie','gielda') AND stage != 'won'"); set_setting('tender_on', '0'); set_setting('jobs_on', '0'); set_setting('tenders_off_1', '1'); }
 }
 function lead_by_id(int $id): ?array { leads_migrate(); $s = db()->prepare('SELECT * FROM leads WHERE id = ?'); $s->execute([$id]); $r = $s->fetch(); if (!$r) return null; foreach (['name', 'company', 'email', 'phone', 'website', 'next_note', 'notes', 'source', 'stage'] as $k) $r[$k] = (string)($r[$k] ?? ''); $r['audit'] = json_decode((string)$r['audit'], true) ?: []; $r['src'] = json_decode((string)$r['src'], true) ?: []; return $r; }
 function lead_chip(string $st): string { $c = ['new' => 'draft', 'contact' => 'due', 'offer' => 'sent', 'nego' => 'today', 'won' => 'paid', 'lost' => 'cancelled'][$st] ?? 'due'; return '<span class="chip ' . $c . '">' . (LEAD_STAGES[$st] ?? $st) . '</span>'; }
@@ -381,11 +382,11 @@ function leads_post(string $a): never {
 // ---------- widoki ----------
 function view_leads(): never {
     leads_migrate();
-    $tab = (string)($_GET['t'] ?? 'pipe'); if (!in_array($tab, ['pipe', 'tenders', 'scan'], true)) $tab = 'pipe'; jobs_migrate();
+    $tab = (string)($_GET['t'] ?? 'pipe'); if (!in_array($tab, ['pipe', 'scan'], true)) $tab = 'pipe'; jobs_migrate();
     $tabs = '';
     $newT = (int)db()->query("SELECT COUNT(*) FROM tenders WHERE status = 'new' AND src IN ('bzp','ted','bk') AND (deadline IS NULL OR deadline = '' OR deadline >= date('now'))")->fetchColumn();
     $newJ = (int)db()->query("SELECT COUNT(*) FROM tenders WHERE status = 'new' AND src IN ('useme','freelancer') AND deadline >= date('now') AND created >= datetime('now', '-1 day')")->fetchColumn();
-    foreach (['pipe' => 'Oferty', 'tenders' => 'Przetargi', 'scan' => 'Skaner stron'] as $k => $l) $tabs .= '<a href="' . P . '?a=leads&t=' . $k . '"' . ($tab === $k ? ' class="on" aria-current="true"' : '') . '>' . $l . ($k === 'tenders' && $newT ? ' <span>' . $newT . '</span>' : '') . ($k === 'jobs' && $newJ ? ' <span>' . $newJ . '</span>' : '') . '</a>';
+    foreach (['pipe' => 'Oferty', 'scan' => 'Skaner stron'] as $k => $l) $tabs .= '<a href="' . P . '?a=leads&t=' . $k . '"' . ($tab === $k ? ' class="on" aria-current="true"' : '') . '>' . $l . ($k === 'tenders' && $newT ? ' <span>' . $newT . '</span>' : '') . ($k === 'jobs' && $newJ ? ' <span>' . $newJ . '</span>' : '') . '</a>';
     $body = '';
     if ($tab === 'pipe') {
         $st = (string)($_GET['s'] ?? 'open');
