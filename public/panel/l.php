@@ -16,12 +16,12 @@ function lp_rate(): bool {
 }
 function lp_page(string $title, string $body): never {
     echo '<!doctype html><html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>' . e($title) . ' | Creative Vision</title>'
-        . '<link rel="preload" href="/fonts/inter/Inter-Regular.woff" as="font" type="font/woff" crossorigin><link rel="stylesheet" href="/fonts/fonts.css">'
-        . '<style>*{box-sizing:border-box}body{margin:0;background:#fff;color:#0B0B0B;font:400 17px/1.55 Inter,system-ui,sans-serif}a{color:inherit}.top{border-bottom:1px solid #E4E4E7;padding:18px 20px}.top a{font-size:21px;font-weight:500;text-decoration:none}'
+        . '<link rel="preload" href="/fonts/jost-latin.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/fonts/fonts.css">'
+        . '<style>*{box-sizing:border-box}body{margin:0;background:#fff;color:#0B0B0B;font:400 17px/1.55 Jost,system-ui,sans-serif}a{color:inherit}.top{border-bottom:1px solid #E4E4E7;padding:18px 20px}.top a{font-size:21px;font-weight:500;text-decoration:none}'
         . '.w{max-width:640px;margin:0 auto;padding:40px 20px 64px}.k{color:#52525B;font-size:15px}h1{font-size:clamp(30px,6vw,44px);line-height:1.08;font-weight:500;letter-spacing:-.02em;margin:10px 0 16px}p{margin:0 0 14px;color:#3F3F46}'
         . 'ul{margin:6px 0 22px;padding:0;list-style:none;border-top:1px solid #E4E4E7}li{padding:12px 0 12px 26px;border-bottom:1px solid #E4E4E7;position:relative}li:before{content:"";position:absolute;left:0;top:21px;width:8px;height:8px;background:#1DB954}'
-        . 'form{background:#F4F4F5;padding:24px;display:grid;gap:16px;margin-top:22px}label{display:grid;gap:6px;font-size:15px;color:#3F3F46}input[type=email],input[type=tel],input[type=text]{font:400 17px Inter,system-ui,sans-serif;padding:14px;border:1px solid #A1A1AA;border-radius:0;background:#fff;width:100%}'
-        . '.ck{display:flex;gap:12px;align-items:flex-start;font-size:14px;line-height:1.45}.ck input{width:22px;height:22px;margin:0;flex:none;accent-color:#0B0B0B}button{font:400 17px Inter,system-ui,sans-serif;background:#0B0B0B;color:#fff;border:0;border-radius:0;min-height:56px;cursor:pointer}'
+        . 'form{background:#F4F4F5;padding:24px;display:grid;gap:16px;margin-top:22px}label{display:grid;gap:6px;font-size:15px;color:#3F3F46}input[type=email],input[type=tel],input[type=text]{font:400 17px Jost,system-ui,sans-serif;padding:14px;border:1px solid #A1A1AA;border-radius:0;background:#fff;width:100%}'
+        . '.ck{display:flex;gap:12px;align-items:flex-start;font-size:14px;line-height:1.45}.ck input{width:22px;height:22px;margin:0;flex:none;accent-color:#0B0B0B}button{font:400 17px Jost,system-ui,sans-serif;background:#0B0B0B;color:#fff;border:0;border-radius:0;min-height:56px;cursor:pointer}'
         . '.er{color:#B42A26;font-size:14px}.sm{font-size:13px;color:#71717A}.hp{position:absolute;left:-9999px}</style></head><body><div class="top"><a href="/">creative vision</a></div><main class="w">' . $body . '</main></body></html>';
     exit;
 }
