@@ -1089,3 +1089,4 @@ html.cv-lock .sw>*:not(.sw-top),html.cv-lock .cv-mbar{visibility:hidden!importan
 
 .sw .sw-top .sw-lg,.sw .sw-mnav .sw-lg{color:#0B0B0B!important}
 .sw .cv-mhs :is(.lead,p){opacity:1!important}.sw .cv-mhs .lead{color:#52525B!important}
+.sw .sw-f3-mid{display:none!important}.sw .sw-f3-legal{margin-top:56px!important}

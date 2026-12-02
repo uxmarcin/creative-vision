@@ -172,8 +172,8 @@ ${p.path === '/' ? '<script>if(!matchMedia("(prefers-reduced-motion: reduce)").m
 ${p.path === '/wiedza/cennik' ? '<script src="/fx/tabs.js?v=2611162330" defer></script>' : ''}
 <script>document.addEventListener('click',function(e){if(window.__cvH)return;var b=e.target.closest&&e.target.closest('.sw-burger');if(!b)return;var n=document.querySelector('.sw-mnav');if(!n)return;var o=!n.classList.contains('on');n.classList.toggle('on',o);b.classList.toggle('on',o);b.setAttribute('aria-expanded',o);document.documentElement.classList.toggle('cv-lock',o);if(o)window.__cvY=scrollY},true)</script>
 ${p.path === '/' ? '<script src="/fx/offer.js?v=2611171225" defer></script><script src="/fx/greview.js?v=2611171120" defer></script>' : ''}
-<script src="/fx/case.js?v=2612021610" defer></script><script src="/fx/callback.js?v=2612021600" defer></script>
-${p.path === '/kontakt' ? '' : p.path === '/' ? MBAR.replace('href="/kontakt"', 'href="#wycena"') : MBAR}
+<script src="/fx/case.js?v=2612021610" defer></script>
+${MBAR.replace('href="/kontakt"', 'href="#wycena"')}
 </body>
 </html>
 `;

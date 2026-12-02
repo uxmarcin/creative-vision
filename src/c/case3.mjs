@@ -157,11 +157,11 @@ export function cs3(t, e, nxt) {
   }
   // zachęta po sekcji telefonu
   const what = { 'goldengun': 'swój sklep internetowy', '4clubbers': 'swoją aplikację', 'tekma': 'stronę swojego produktu', 'uxaudyt': 'swój sklep albo stronę' }[t] || 'swoją firmę i stronę, której potrzebujesz';
-  h += '<section class="gg3-mcta"><div class="sw-w"><div class="gg3-mcta-in">' + ic('message') + '<p><b>Opisz ' + esc(what) + '.</b> Odpiszemy tego samego dnia roboczego.</p><a class="sw-ob" href="/kontakt">Wyceń projekt</a></div></div></section>';
+  h += '<section class="gg3-mcta"><div class="sw-w"><div class="gg3-mcta-in">' + ic('message') + '<p><b>Opisz ' + esc(what) + '.</b> Odpiszemy tego samego dnia roboczego.</p><a class="sw-ob" href="#wycena">Wyceń projekt</a></div></div></section>';
   // co powstało
   if (!gg && e.gotl) h += '<section class="gg3-sec gg3-be"><div class="sw-w gg3-2c"><div>' + kick(e.gotk || 'Co powstało') + '<h2>' + gr(t === 'uxaudyt' ? 'Co działa *dziś*' : 'Co dostał *klient*') + '</h2></div><ul class="gg3-got">' + e.gotl.map(g => '<li>' + ic('check') + '<span>' + esc(g) + '</span></li>').join('') + '</ul></div></section>';
   // następny projekt i CTA
-  h += '<section class="gg3-next gg3-dark"><div class="sw-w">' + kick('Następny projekt') + '<a class="gg3-nx" href="/realizacje/' + nxt[0] + '">' + esc(nxt[1]) + ' <span aria-hidden="true">→</span></a><div class="gg3-cta"><h2>' + (t === 'uxaudyt' || t === '4clubbers' || t === 'tekma' ? 'Budujesz produkt cyfrowy? Zacznijmy *od prototypu*.' : (t === 'goldengun' ? 'Twój sklep też może sprzedawać *łatwiej*' : 'Twoja strona też może *zbierać zapytania*')).replace(/\*([^*]+)\*/g, '<span class="sw-gr">$1</span>') + '</h2><div class="gg3-cta-r"><a class="sw-ob sw-ob-w" href="/kontakt">Wyceń projekt</a><p>Odpiszemy tego samego dnia roboczego, pon. do pt., 9:00 do 18:00.</p></div></div></div></section>';
+  h += '<section class="gg3-next gg3-dark"><div class="sw-w">' + kick('Następny projekt') + '<a class="gg3-nx" href="/realizacje/' + nxt[0] + '">' + esc(nxt[1]) + ' <span aria-hidden="true">→</span></a></div></section>';
   return '<div class="gg3-pcw" style="--pc:' + (PC[slug] || '#88409F') + '">' + h + '</div>';
 }
 
