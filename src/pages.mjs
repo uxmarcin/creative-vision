@@ -8,6 +8,8 @@ export const pages = [
   p('/realizacje/tekma', 'realizacja', 'tekma'),
   p('/realizacje/jctp-academy', 'realizacja', 'jctp-academy'),
   p('/realizacje/bzimny', 'realizacja', 'bzimny'),
+  p('/realizacje/reha-baby', 'realizacja', 'reha-baby'),
+  p('/realizacje/kaflowe-cieplo', 'realizacja', 'kaflowe-cieplo'),
   p('/uslugi/sklepy-internetowe', 'usluga', 'sklepy-internetowe'),
   p('/uslugi/strony-firmowe', 'usluga', 'strony-firmowe'),
   p('/uslugi/audyt-ux', 'usluga', 'audyt-ux'),

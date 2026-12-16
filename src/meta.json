@@ -228,5 +228,25 @@
   "icon": "https://framerusercontent.com/images/5nu54lUTuTBKgAmsftppZDI0Y.png",
   "apple": null,
   "lang": "pl"
+ },
+ "realizacje__reha-baby": {
+  "title": "Creative Vision · Strony, sklepy i aplikacje mobilne",
+  "description": "Projektujemy i wdrażamy strony firmowe, sklepy PrestaShop i aplikacje mobilne od UX. Odpowiedź tego samego dnia roboczego.",
+  "canonical": "https://creative-vision.pl/realizacje/reha-baby",
+  "og_image": "https://creative-vision.pl/img/rb-d-hero.webp",
+  "robots": "max-image-preview:large",
+  "icon": "https://framerusercontent.com/images/5nu54lUTuTBKgAmsftppZDI0Y.png",
+  "apple": null,
+  "lang": "pl"
+ },
+ "realizacje__kaflowe-cieplo": {
+  "title": "Creative Vision · Strony, sklepy i aplikacje mobilne",
+  "description": "Projektujemy i wdrażamy strony firmowe, sklepy PrestaShop i aplikacje mobilne od UX. Odpowiedź tego samego dnia roboczego.",
+  "canonical": "https://creative-vision.pl/realizacje/kaflowe-cieplo",
+  "og_image": "https://creative-vision.pl/img/kc-d-hero.webp",
+  "robots": "max-image-preview:large",
+  "icon": "https://framerusercontent.com/images/5nu54lUTuTBKgAmsftppZDI0Y.png",
+  "apple": null,
+  "lang": "pl"
  }
 }

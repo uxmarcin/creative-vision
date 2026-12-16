@@ -150,5 +150,13 @@
  "realizacje__goldengun": {
   "title": "GoldenGun.pl: redesign sklepu z biżuterią | Realizacja",
   "description": "Audyt UX i projekt sklepu z biżuterią złotą i srebrną: przewodnik po rozmiarach, karta produktu z certyfikatem próby i zamówienie na jednej stronie z BLIK-iem."
+ },
+ "realizacje__reha-baby": {
+  "title": "Reha-baby: strona fizjoterapeutki dziecięcej | Realizacja",
+  "description": "Nowa strona fizjoterapii niemowląt i dzieci z Rzeszowa: problemy, z którymi przychodzą rodzice, doświadczenie na osi czasu, opinie 5,0 i kontakt jednym dotknięciem."
+ },
+ "realizacje__kaflowe-cieplo": {
+  "title": "Kaflowe Ciepło: redesign sklepu z piecami | Realizacja",
+  "description": "Nowy wygląd sklepu z piecami i kominkami: dobór pieca w 30 sekund, inspiracje we wnętrzach i przyłącze kominowe na karcie produktu, bez zmiany adresów i treści."
  }
 }
