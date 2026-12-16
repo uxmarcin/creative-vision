@@ -528,3 +528,18 @@ document.addEventListener('click', function (e) { var t = e.target.closest('[dat
   var d = document.getElementById('usun');
   if (d) { d.open = true; d.scrollIntoView({ block: 'center' }); }
 })();
+
+// wysyłka wyceny: wiadomość i adres zapisują się w przeglądarce, żeby odświeżenie strony ich nie kasowało
+(function () {
+  var f = document.getElementById('qsend'); if (!f) return;
+  var id = (f.querySelector('[name=id]') || {}).value || '', key = 'cv-qsend-' + id;
+  var els = { to: f.querySelector('[name=to]'), subject: f.querySelector('[name=subject]'), message: f.querySelector('[name=message]') };
+  try {
+    var d = JSON.parse(localStorage.getItem(key) || 'null');
+    if (d) Object.keys(els).forEach(function (k) { if (els[k] && typeof d[k] === 'string' && d[k] !== '') els[k].value = d[k]; });
+  } catch (e) {}
+  var save = function () { try { var o = {}; Object.keys(els).forEach(function (k) { if (els[k]) o[k] = els[k].value; }); localStorage.setItem(key, JSON.stringify(o)); } catch (e) {} };
+  f.addEventListener('input', save);
+  var ai = document.getElementById('aimsg'); if (ai) ai.addEventListener('click', function () { setTimeout(save, 20000); });
+  f.addEventListener('submit', function (e) { if (!e.defaultPrevented) { try { localStorage.removeItem(key); } catch (x) {} } });
+})();
