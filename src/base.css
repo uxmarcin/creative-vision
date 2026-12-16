@@ -1360,3 +1360,50 @@ html.cv-lock .sw>*:not(.sw-top),html.cv-lock .cv-mbar{visibility:hidden!importan
 /* Ikony w kartach usług: 28 px */
 .sw.sw main svg.fx-ic,.sw.sw main .fx-ic svg{width:28px!important;height:28px!important}
 .sw.sw main .h4-find>li:last-child{border-bottom:0!important}
+
+/* ===== Czerń i gradient jak w panelu i mailach (16.12.2026) ===== */
+.sw{--cv-g:linear-gradient(90deg,#E9685F,#E03F3B 20%,#AC2069 40%,#88409F 60%,#3E63EF 80%,#51BAD4);--cv-k:#0B0B0B}
+/* pasek gradientu nad nagłówkiem */
+.sw .sw-nav::before{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:var(--cv-g);z-index:2;pointer-events:none}
+/* strona główna: liczby na czerni, w jednej linii */
+.sw main .h4.h4-facts{background:var(--cv-k)!important;color:#fff;position:relative;padding-block:96px}
+.sw main .h4-facts::before,.sw main .h4-gg::before,.sw main .h4-quote::before,.sw :is(.gg3-dark.gg3-dark,.gg3-next.gg3-next)::before{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:var(--cv-g);pointer-events:none}
+.sw main .h4-facts-g{border-top-color:rgba(255,255,255,.22)}
+.sw main .h4-facts-g>div{border-right-color:rgba(255,255,255,.14);min-width:0}
+.sw main .h4-facts .h4-big{white-space:nowrap;font-size:clamp(56px,6.5vw,100px);color:#fff}
+.sw main .h4.h4-facts h2{color:#fff}
+.sw main .h4-facts p{color:rgba(255,255,255,.66)}
+/* strona główna: realizacja GoldenGun na czerni */
+.sw main .h4.h4-gg{background:var(--cv-k)!important;color:#fff;position:relative}
+.sw main .h4-gg :is(h2,h3,b,dd,li,a,span){color:#fff}
+.sw main .h4-gg :is(p,dt,small,.h4-ix,.h4-ix *){color:rgba(255,255,255,.66)}
+.sw main .h4-gg :is(li,dl,dl>div,.h4-ix,ul,ol){border-color:rgba(255,255,255,.16)!important}
+.sw main .h4-gg a{text-decoration-color:rgba(255,255,255,.5)}
+.sw main .h4-gg .h4-gg-n{-webkit-text-stroke:0;background:var(--cv-g);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent;display:inline-block}
+.sw main .h4-quote{position:relative}
+/* realizacje i podstrony: ciemne sekcje wracają do czerni */
+.sw :is(.gg3-dark.gg3-dark,.gg3-next.gg3-next){background:var(--cv-k)!important;color:#fff!important;position:relative;--gg-l:rgba(255,255,255,.14);--gg-m:rgba(255,255,255,.66);--gg-t:#fff;--md:rgba(255,255,255,.66)}
+.sw :is(.gg3-dark.gg3-dark,.gg3-next.gg3-next) :is(h1,h2,h3,h4,p,span,small,b,li,a,div,figcaption,dd,dt){border-color:rgba(255,255,255,.16)}
+.sw :is(.gg3-dark.gg3-dark,.gg3-next.gg3-next) :is(p,figcaption,.sw-k){color:rgba(255,255,255,.7)}
+.sw :is(.gg3-dark.gg3-dark,.gg3-next.gg3-next) :is(.sw-ob,.gg3-btn,[class*="btn"]){background:#fff!important;color:#0B0B0B!important;border-color:#fff!important}
+.sw .gg3-dark.gg3-dark .sw-gr{background:var(--cv-g);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent}
+@media (max-width:1000px){
+  .sw main .h4.h4-facts{padding-block:56px}
+  .sw main .h4-facts-g>div,.sw main .h4-facts-g>div+div{border-bottom-color:rgba(255,255,255,.14)}
+  .sw main .h4-facts .h4-big{font-size:min(88px,24vw)}
+  .sw main .h4-gg .h4-gg-n{color:transparent}
+}
+/* kontakt: tytuł na całą szerokość nad listą i formularzem (16.12) */
+.sw main .h4-quote-g{grid-template-columns:400px 1fr;grid-template-rows:auto auto auto 1fr;column-gap:80px;row-gap:22px}
+.sw main .h4-quote-t{display:contents}
+.sw main .h4-quote .h4-quote-t>.h4-h2{grid-column:1/-1;max-width:none;font-size:clamp(40px,4.6vw,72px)!important;text-wrap:balance;margin:0 0 34px}
+.sw main .h4-quote-t>:not(.h4-h2){grid-column:1}
+.sw main .h4-quote-g>:not(.h4-quote-t){grid-column:2;grid-row:2/span 3}
+@container (max-width:1000px){
+  .sw main .h4-quote-g{grid-template-columns:1fr;grid-template-rows:none}
+  .sw main .h4-quote .h4-quote-t>.h4-h2{margin-bottom:8px}
+  .sw main .h4-quote-g>:not(.h4-quote-t){grid-column:1;grid-row:auto;margin-top:18px}
+}
+.sw :is(.gg3-dark.gg3-dark,.gg3-next.gg3-next) :is(.sw-k,.sw-k *){color:rgba(255,255,255,.62)!important}
+.sw :is(.gg3-dark.gg3-dark,.gg3-next.gg3-next) .sw-k{border-color:rgba(255,255,255,.22)!important}
+.sw .gg3-mcta.gg3-mcta svg{color:#0B0B0B!important}
