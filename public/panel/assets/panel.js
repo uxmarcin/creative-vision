@@ -242,6 +242,8 @@
   }, true);
   window.addEventListener('scroll', function () { if (Date.now() - (window.__imAt || 0) < 500) return; $$('details.imenu[open]').forEach(function (x) { x.removeAttribute('open'); }); }, { passive: true });
 
+  // wpisanie adresu kasuje dymek „Podaj e-mail” (także na ekranie wysyłki wyceny)
+  document.addEventListener('input', function (e) { if (e.target && e.target.id === 'email') e.target.setCustomValidity(''); }, true);
   // potwierdzenie przed wysyłką maila do klienta
   var cdlg = document.createElement('dialog'); cdlg.className = 'mdlg plus';
   cdlg.innerHTML = '<div class="sheet"><div class="hrow"><h2 id="cfq">Wysłać?</h2><button type="button" class="x" data-cno aria-label="Zamknij">×</button></div><p class="mut" style="margin:0;font-size:14px" id="cfs">Klient dostanie maila z PDF w załączniku.</p><button type="button" class="btn" data-cyes>Tak, wyślij</button><button type="button" class="btn ghost" data-cno>Nie, wróć</button></div>';
@@ -250,6 +252,7 @@
     var b = e.target.closest('button[data-confirm]'); if (!b || b.dataset.ok === '1') return;
     e.preventDefault();
     var em = ($('#email') || {}).value || '';
+    if (em.trim() && $('#email')) $('#email').setCustomValidity('');
     if (b.getAttribute('data-confirm').indexOf('{email}') !== -1 && !em.trim()) { var el = $('#email'); if (el) { el.setCustomValidity('Podaj e-mail klienta, żeby wysłać.'); el.reportValidity(); } return; }
     $('#cfq', cdlg).textContent = b.getAttribute('data-confirm').replace('{email}', em.trim());
     var del = /^(Usun|Usuń|Skasow)/i.test(b.getAttribute('data-confirm'));
