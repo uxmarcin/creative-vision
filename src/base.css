@@ -1407,3 +1407,10 @@ html.cv-lock .sw>*:not(.sw-top),html.cv-lock .cv-mbar{visibility:hidden!importan
 .sw :is(.gg3-dark.gg3-dark,.gg3-next.gg3-next) :is(.sw-k,.sw-k *){color:rgba(255,255,255,.62)!important}
 .sw :is(.gg3-dark.gg3-dark,.gg3-next.gg3-next) .sw-k{border-color:rgba(255,255,255,.22)!important}
 .sw .gg3-mcta.gg3-mcta svg{color:#0B0B0B!important}
+/* następny projekt: mniejszy tytuł, czytelny hover (17.12) */
+.sw .gg3-next.gg3-next{padding-block:72px!important}
+.sw .gg3-next .gg3-nx{font-size:clamp(28px,3.2vw,48px);gap:16px;margin-top:12px;letter-spacing:-.02em}
+.sw .gg3-next .gg3-nx,.sw .gg3-next .gg3-nx:hover,.sw .gg3-next .gg3-nx:focus-visible{background:none!important;color:#fff!important;-webkit-text-fill-color:#fff!important}
+.sw .gg3-next .gg3-nx:hover{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:8px}
+.sw .gg3-next .gg3-nx span,.sw .gg3-next .gg3-nx:hover span{color:#fff!important;-webkit-text-fill-color:#fff!important;text-decoration:none;display:inline-block}
+@media (max-width:1000px){.sw .gg3-next.gg3-next{padding-block:48px!important}}
