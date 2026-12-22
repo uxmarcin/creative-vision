@@ -33,13 +33,13 @@ function partner_rows(string $since): array {
     foreach ($s->fetchAll() as $l) {
         $paid = partner_paid_at($l); $val = (int)($l['value'] ?? 0);
         if ($l['stage'] === 'lost') { $st = 'lost'; $txt = 'Bez umowy'; }
-        elseif (!in_array($l['stage'], ['won', 'work'], true)) { $st = 'open'; $txt = 'W toku'; }
+        elseif (!in_array($l['stage'], LEAD_SOLD, true)) { $st = 'open'; $txt = 'W toku'; }
         elseif (!$paid) { $st = 'wait'; $txt = 'Umowa zawarta, czekamy na zapłatę klienta'; }
         elseif ($val < PARTNER_MIN) { $st = 'low'; $txt = 'Zlecenie poniżej ' . money(PARTNER_MIN, false) . ' zł netto'; }
         else { $st = 'due'; $txt = 'Prowizja należna'; }
         $out[] = ['date' => substr((string)$l['created'], 0, 10), 'client' => trim((string)$l['company']) !== '' ? (string)$l['company'] : 'Osoba prywatna',
             'chan' => PARTNER_CHAN[(string)($l['chan'] ?? '')] ?? 'Nie podano', 'heard' => (string)($l['heard'] ?? ''),
-            'stage' => ['new' => 'Nowe', 'contact' => 'Rozmowa', 'offer' => 'Wycena wysłana', 'nego' => 'Rozmowa', 'won' => 'Wycena zaakceptowana', 'work' => 'Realizacja', 'lost' => 'Bez umowy'][$l['stage']] ?? 'Nowe',
+            'stage' => ['new' => 'Nowe', 'contact' => 'Rozmowa', 'offer' => 'Wycena wysłana', 'nego' => 'Rozmowa', 'won' => 'Wycena zaakceptowana', 'work' => 'Realizacja', 'done' => 'Zrealizowane', 'paid' => 'Zapłacone', 'lost' => 'Bez umowy'][$l['stage']] ?? 'Nowe',
             'st' => $st, 'txt' => $txt, 'paid' => $paid, 'fee' => $st === 'due' ? PARTNER_FEE : 0];
     }
     return $out;

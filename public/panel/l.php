@@ -45,7 +45,7 @@ if (($_GET['a'] ?? '') === 'form') {
     $offer = ['Sklep' => 'przeglad', 'Przegląd sklepu' => 'przeglad', 'Strona' => 'start'][$kind] ?? '';
     $in = ['email' => $em, 'phone' => mb_substr(trim((string)($j['phone'] ?? '')), 0, 40), 'site' => normalize_domain((string)($j['site'] ?? '')), 'company' => '', 'name' => mb_substr(trim((string)($j['name'] ?? '')), 0, 80),
         'msg' => 'Formularz na ' . mb_substr((string)($j['page'] ?? ''), 0, 120) . ($kind ? ' · ' . $kind : '') . "\n" . mb_substr(trim((string)($j['msg'] ?? '')), 0, 3000), 'ce' => !empty($j['mk']), 'cp' => false, 'where' => 'formularz wyceny na ' . mb_substr((string)($j['page'] ?? ''), 0, 120), 'offer' => $offer];
-    $ex = db()->prepare("SELECT id FROM leads WHERE lower(email) = lower(?) AND stage NOT IN ('won','work','lost') ORDER BY id DESC LIMIT 1"); $ex->execute([$em]); $eid = (int)$ex->fetchColumn();
+    $ex = db()->prepare("SELECT id FROM leads WHERE lower(email) = lower(?) AND stage NOT IN ('won','work','done','paid','lost') ORDER BY id DESC LIMIT 1"); $ex->execute([$em]); $eid = (int)$ex->fetchColumn();
     $isNew = !$eid; [$ek, $et] = entry_source((string)($j['src'] ?? ''));
     $in['msg'] .= "\nŹródło wejścia: " . $et;
     if (!$in['ce'] && !$eid) { $eid = lead_save(['company' => $in['site'] ?: $em, 'name' => $in['name'], 'email' => $em, 'phone' => $in['phone'], 'website' => $in['site'], 'source' => 'formularz', 'stage' => 'new', 'notes' => $in['msg'], 'next_at' => today(), 'next_note' => 'Odpowiedz na zapytanie ze strony']); }

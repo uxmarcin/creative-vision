@@ -19,7 +19,7 @@ function view_home(): never {
         if (in_array((string)($i['ksef_state'] ?? ''), ['rejected', 'error'], true) && empty($i['ksef'])) $ksefBad[] = $i;
         if ($st === 'paid') { if (substr((string)$i['paid_at'], 0, 7) === $ym) $paidM += $pln ? (int)$i['gross'] : (int)to_pln((int)$i['gross'], (string)$i['currency']); if (!$lastPaid || (string)$i['paid_at'] > (string)$lastPaid['paid_at']) $lastPaid = $i; }
     }
-    $leads = db()->query("SELECT * FROM leads WHERE stage NOT IN ('won', 'work', 'lost') ORDER BY next_at IS NULL, next_at")->fetchAll();
+    $leads = db()->query("SELECT * FROM leads WHERE stage NOT IN ('won', 'work', 'done', 'paid', 'lost') ORDER BY next_at IS NULL, next_at")->fetchAll();
     $pipe = array_sum(array_map(fn($l) => (int)$l['value'], $leads));
     $due = array_values(array_filter($leads, fn($l) => $l['next_at'] && $l['next_at'] <= $today));
     $replied = array_values(array_filter($leads, fn($l) => $l['stage'] === 'nego'));
@@ -73,9 +73,10 @@ function view_home(): never {
         . '</div>';
     $sales = '<section class="card hs"><div class="hf-h"><h2>Sprzedaż netto</h2>' . ($delta !== null ? '<span class="hs-d ' . ($delta >= 0 ? 'up' : 'down') . '">' . ($delta >= 0 ? '+' : '') . $delta . '% do poprzedniego miesiąca</span>' : '') . '</div>'
         . '<div class="hs-v">' . money($cur) . '<span class="mut"> w tym miesiącu</span></div><div class="hb-w">' . $bars . '</div></section>';
-    $pipeCols = ''; $stc = array_count_values(array_column($leads, 'stage'));
-    foreach (['new', 'contact', 'offer', 'nego'] as $k) $pipeCols .= '<a class="hp-c" href="' . P . '?a=leads"><span class="hp-n">' . (int)($stc[$k] ?? 0) . '</span><span class="hp-l">' . e(LEAD_STAGES[$k]) . '</span></a>';
-    $pipeHtml = '<section class="card hp"><div class="hf-h"><h2>Oferty</h2><a class="link" href="' . P . '?a=leads">Tablica ' . icon('arrow') . '</a></div><div class="hp-r">' . $pipeCols . '</div></section>';
+    $pipeCols = ''; $stc = [];
+    foreach (db()->query('SELECT stage, COUNT(*) n FROM leads GROUP BY stage')->fetchAll() as $r) { $k = isset(LEAD_STAGES[$r['stage']]) ? $r['stage'] : 'new'; $stc[$k] = ($stc[$k] ?? 0) + (int)$r['n']; }
+    foreach (['new', 'won', 'work', 'done'] as $k) $pipeCols .= '<a class="hp-c" href="' . P . '?a=leads"><span class="hp-n">' . (int)($stc[$k] ?? 0) . '</span><span class="hp-l">' . e(LEAD_STAGES[$k]) . '</span></a>';
+    $pipeHtml = '<section class="card hp"><div class="hf-h"><h2>Projekty</h2><a class="link" href="' . P . '?a=leads">Tablica ' . icon('arrow') . '</a></div><div class="hp-r">' . $pipeCols . '</div></section>';
     $quick = '<div class="hq"><a class="btn" href="' . P . '?a=new">' . icon('plus') . ' Faktura</a><a class="btn ghost" href="' . P . '?a=quote_new">' . icon('quote') . ' Wycena</a><a class="btn ghost" href="' . P . '?a=lead_new">' . icon('target') . ' Projekt</a></div>';
     $fxw = '';
     $fq = db()->query("SELECT i.currency, i.gross, i.buyer, i.client_id FROM invoices i WHERE i.currency IS NOT NULL AND i.currency != 'PLN' AND i.status IN ('issued', 'paid') ORDER BY i.issue_date DESC, i.id DESC")->fetchAll();
