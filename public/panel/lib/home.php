@@ -67,16 +67,16 @@ function view_home(): never {
     $kpis = '<div class="hks">'
         . $kpi('Do zapłaty od klientów', money($open), (count($late) ? '<span class="red">' . count($late) . ' po terminie</span>' : 'Nikt nie zalega') . ($openFx ? ' · faktury w walutach po kursie NBP' : ''), P . '?a=list&t=open', ' dark')
         . $kpi('Wpłynęło w ' . mb_strtolower(pl_month((int)date('n'), true)), money($paidM), $lastPaid ? 'Ostatnio: ' . e(mb_strimwidth((string)($lastPaid['buyer']['name'] ?? ''), 0, 26, '…')) : 'Jeszcze nic', P . '?a=list&t=paid')
-        . $kpi('Otwarte leady', money($pipe), count($leads) . ' ' . plural(count($leads), 'lead', 'leady', 'leadów') . (count($due) ? ' · <span class="red">' . count($due) . ' na dziś</span>' : ''), P . '?a=leads')
+        . $kpi('Otwarte projekty', money($pipe), count($leads) . ' ' . plural(count($leads), 'lead', 'leady', 'leadów') . (count($due) ? ' · <span class="red">' . count($due) . ' na dziś</span>' : ''), P . '?a=leads')
         . $kpi('Wyceny w tym miesiącu', (string)$qSentM, $qAll ? (int)round($qDone / $qAll * 100) . '% wszystkich przyjętych' : 'wysłane do klientów', P . '?a=quotes')
-        . $kpi('Nowe leady w tym miesiącu', (string)(int)db()->query("SELECT COUNT(*) FROM leads WHERE substr(created, 1, 7) = '" . $ym . "'")->fetchColumn(), 'z formularzy, maili, skanera i poleceń', P . '?a=leads')
+        . $kpi('Nowe projekty w tym miesiącu', (string)(int)db()->query("SELECT COUNT(*) FROM leads WHERE substr(created, 1, 7) = '" . $ym . "'")->fetchColumn(), 'z formularzy, maili, skanera i poleceń', P . '?a=leads')
         . '</div>';
     $sales = '<section class="card hs"><div class="hf-h"><h2>Sprzedaż netto</h2>' . ($delta !== null ? '<span class="hs-d ' . ($delta >= 0 ? 'up' : 'down') . '">' . ($delta >= 0 ? '+' : '') . $delta . '% do poprzedniego miesiąca</span>' : '') . '</div>'
         . '<div class="hs-v">' . money($cur) . '<span class="mut"> w tym miesiącu</span></div><div class="hb-w">' . $bars . '</div></section>';
     $pipeCols = ''; $stc = array_count_values(array_column($leads, 'stage'));
     foreach (['new', 'contact', 'offer', 'nego'] as $k) $pipeCols .= '<a class="hp-c" href="' . P . '?a=leads"><span class="hp-n">' . (int)($stc[$k] ?? 0) . '</span><span class="hp-l">' . e(LEAD_STAGES[$k]) . '</span></a>';
     $pipeHtml = '<section class="card hp"><div class="hf-h"><h2>Oferty</h2><a class="link" href="' . P . '?a=leads">Tablica ' . icon('arrow') . '</a></div><div class="hp-r">' . $pipeCols . '</div></section>';
-    $quick = '<div class="hq"><a class="btn" href="' . P . '?a=new">' . icon('plus') . ' Faktura</a><a class="btn ghost" href="' . P . '?a=quote_new">' . icon('quote') . ' Wycena</a><a class="btn ghost" href="' . P . '?a=lead_new">' . icon('target') . ' Lead</a></div>';
+    $quick = '<div class="hq"><a class="btn" href="' . P . '?a=new">' . icon('plus') . ' Faktura</a><a class="btn ghost" href="' . P . '?a=quote_new">' . icon('quote') . ' Wycena</a><a class="btn ghost" href="' . P . '?a=lead_new">' . icon('target') . ' Projekt</a></div>';
     $fxw = '';
     $fq = db()->query("SELECT i.currency, i.gross, i.buyer, i.client_id FROM invoices i WHERE i.currency IS NOT NULL AND i.currency != 'PLN' AND i.status IN ('issued', 'paid') ORDER BY i.issue_date DESC, i.id DESC")->fetchAll();
     $est = []; foreach ($fq as $r) { $key = ($r['client_id'] ?: $r['buyer']) . $r['currency']; if (isset($est[$key])) continue; $b = json_decode((string)$r['buyer'], true) ?: []; $est[$key] = ['cur' => $r['currency'], 'amt' => (int)$r['gross'], 'name' => (string)($b['name'] ?? 'Klient')]; }
@@ -107,6 +107,6 @@ function view_notifs(): never {
         $li .= '<li class="nt-i' . ((int)$r['seen'] ? '' : ' new') . '"><span class="hf-ic">' . icon($ic((string)$r['tag'])) . '</span><a class="hf-tx" href="' . e((string)$r['url']) . '"><b>' . e((string)$r['title']) . '</b><span>' . e((string)$r['body']) . '</span></a><span class="nt-t">' . date('H:i', strtotime((string)$r['at'])) . '</span></li>';
     }
     $push = '<section class="card pad sec"><div class="hrow" style="flex-wrap:wrap"><span class="mut" style="font-size:14px;flex:1;min-width:220px">Te same powiadomienia mogą przychodzić na telefon i Maca, także przy zablokowanym ekranie. Włącz je na każdym urządzeniu.</span><button type="button" class="btn ghost sm" data-pushon>' . icon('bell') . ' Włącz na tym urządzeniu</button></div></section>';
-    $body = '<section class="card"><ul class="nt-l">' . ($li ?: '<li class="hf-empty">' . icon('bell') . '<b>Na razie cisza.</b><span>Tu zobaczysz nowe maile, otwarcia i wpłaty faktur, odpowiedzi na wyceny i przypomnienia o leadach.</span></li>') . '</ul></section>' . $push;
+    $body = '<section class="card"><ul class="nt-l">' . ($li ?: '<li class="hf-empty">' . icon('bell') . '<b>Na razie cisza.</b><span>Tu zobaczysz nowe maile, otwarcia i wpłaty faktur, odpowiedzi na wyceny i przypomnienia o projektach.</span></li>') . '</ul></section>' . $push;
     page('Powiadomienia', 'notif', $body, 'Co się dzieje');
 }

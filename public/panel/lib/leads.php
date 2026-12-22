@@ -312,7 +312,7 @@ function leads_post(string $a): never {
             flash('Zapisane. Gdy klient zostawi e-mail na stronie z kodu, maile pójdą same.'); redirect(P . '?a=lead&id=' . $id);
         case 'lead_seq_stop':
             outreach_migrate(); db()->prepare('UPDATE leads SET seq_at = NULL, updated = ? WHERE id = ?')->execute([now(), $id]);
-            flash('Automat wstrzymany dla tego leada.'); redirect(P . '?a=lead&id=' . $id);
+            flash('Automat wstrzymany dla tego projektu.'); redirect(P . '?a=lead&id=' . $id);
         case 'lead_save':
             $v = fn($k, $n = 300) => trim(mb_substr((string)($_POST[$k] ?? ''), 0, $n));
             $f = ['name' => $v('name'), 'company' => $v('company'), 'email' => $v('email'), 'phone' => $v('phone'), 'website' => $v('website'), 'source' => isset(LEAD_SOURCES[$_POST['source'] ?? '']) ? (string)$_POST['source'] : 'reczne',
@@ -332,9 +332,9 @@ function leads_post(string $a): never {
             redirect(P . '?a=lead&id=' . $id);
         case 'krs_purge':
             [$del, $keep] = krs_counts(); $ids = db()->query("SELECT id FROM leads WHERE source = 'krs' AND NOT (" . KRS_KEEP . ')')->fetchAll(PDO::FETCH_COLUMN);
-            if ((int)($_POST['n'] ?? -1) !== $del) { flash('Liczba leadów zmieniła się. Sprawdź i kliknij jeszcze raz.'); redirect(P . '?a=leads'); }
+            if ((int)($_POST['n'] ?? -1) !== $del) { flash('Liczba projektów zmieniła się. Sprawdź i kliknij jeszcze raz.'); redirect(P . '?a=leads'); }
             foreach (array_chunk($ids, 400) as $ch) { $in = implode(',', array_map('intval', $ch)); db()->exec("DELETE FROM outreach_log WHERE lead_id IN ($in)"); db()->exec("DELETE FROM leads WHERE id IN ($in)"); }
-            flash('Usunięto ' . $del . ' leadów z KRS.' . ($keep ? ' Zostało ' . $keep . ': odpowiedziały albo mają wycenę.' : '')); redirect(P . '?a=leads');
+            flash('Usunięto ' . $del . ' firm z KRS.' . ($keep ? ' Zostało ' . $keep . ': odpowiedziały albo mają wycenę.' : '')); redirect(P . '?a=leads');
         case 'lead_delete':
             db()->prepare('DELETE FROM leads WHERE id = ?')->execute([$id]); db()->prepare("UPDATE tenders SET lead_id = NULL, status = CASE WHEN src IN ('useme','freelancer') THEN 'hidden' ELSE 'new' END WHERE lead_id = ?")->execute([$id]);
             flash('Usunięte z ofert.'); redirect(P . '?a=leads');
@@ -411,6 +411,16 @@ function leads_post(string $a): never {
 }
 
 // ---------- widoki ----------
+/** Lead z Google: [stan, krótki opis rozliczenia z partnerem SEO]. */
+function lead_seo_state(array $l): array {
+    $paid = partner_paid_at($l);
+    if ($l['stage'] === 'lost') return ['lost', 'Bez prowizji'];
+    if ($l['stage'] !== 'won') return ['open', 'Prowizja po zapłacie klienta'];
+    if (!$paid) return ['wait', 'Czeka na zapłatę klienta'];
+    if ((int)$l['value'] < PARTNER_MIN) return ['low', 'Poniżej ' . money(PARTNER_MIN, false) . ' zł, bez prowizji'];
+    return ['due', 'Prowizja ' . money(PARTNER_FEE, false) . ' zł brutto'];
+}
+
 const KRS_KEEP = "quote_id IS NOT NULL OR stage IN ('offer','nego','won') OR (consent IS NOT NULL AND consent != '' AND consent != '[]')";
 /** [do usunięcia, zostają]: leady z KRS, które nie odpowiedziały, i te, które odpowiedziały albo mają wycenę. */
 function krs_counts(): array {
@@ -427,8 +437,8 @@ function view_leads(): never {
     $newJ = (int)db()->query("SELECT COUNT(*) FROM tenders WHERE status = 'new' AND src IN ('useme','freelancer') AND deadline >= date('now') AND created >= datetime('now', '-1 day')")->fetchColumn();
     foreach (['pipe' => 'Oferty', 'scan' => 'Skaner stron'] as $k => $l) $tabs .= '<a href="' . P . '?a=leads&t=' . $k . '"' . ($tab === $k ? ' class="on" aria-current="true"' : '') . '>' . $l . ($k === 'tenders' && $newT ? ' <span>' . $newT . '</span>' : '') . ($k === 'jobs' && $newJ ? ' <span>' . $newJ . '</span>' : '') . '</a>';
     $body = ''; [$kd, $kk] = krs_counts();
-    if ($kd > 0) $body .= '<section class="card pad sec"><h2>Leady z KRS</h2><p class="mut">Pobieranie nowych firm z KRS i automatyczne maile z ofertą są wyłączone. W ofertach jest jeszcze ' . $kd . ' firm z KRS, które nie odpowiedziały.' . ($kk ? ' ' . $kk . ' zostaje: odpowiedziały albo mają wycenę.' : '') . ' Usunięcia nie da się cofnąć.</p>'
-        . '<form method="post" action="' . P . '?a=krs_purge" onsubmit="return confirm(\'Usunąć ' . $kd . ' leadów z KRS? Tego nie da się cofnąć.\')">' . csrf_field() . '<input type="hidden" name="n" value="' . $kd . '"><button class="btn danger">Usuń ' . $kd . ' leadów z KRS</button></form></section>';
+    if ($kd > 0) $body .= '<section class="card pad sec"><h2>Firmy z KRS</h2><p class="mut">Pobieranie nowych firm z KRS i automatyczne maile z ofertą są wyłączone. W ofertach jest jeszcze ' . $kd . ' firm z KRS, które nie odpowiedziały.' . ($kk ? ' ' . $kk . ' zostaje: odpowiedziały albo mają wycenę.' : '') . ' Usunięcia nie da się cofnąć.</p>'
+        . '<form method="post" action="' . P . '?a=krs_purge" onsubmit="return confirm(\'Usunąć ' . $kd . ' firm z KRS? Tego nie da się cofnąć.\')">' . csrf_field() . '<input type="hidden" name="n" value="' . $kd . '"><button class="btn danger">Usuń ' . $kd . ' firm z KRS</button></form></section>';
     if ($tab === 'pipe') {
         $st = (string)($_GET['s'] ?? 'open');
         $all = db()->query('SELECT * FROM leads ORDER BY CASE WHEN next_at IS NULL THEN 1 ELSE 0 END, next_at, updated DESC')->fetchAll();
@@ -436,9 +446,13 @@ function view_leads(): never {
         $val = array_sum(array_map(fn($l) => (int)$l['value'], $open));
         $due = array_filter($open, fn($l) => $l['next_at'] && $l['next_at'] <= today());
         $wonM = array_filter($all, fn($l) => $l['stage'] === 'won' && substr((string)$l['updated'], 0, 7) === date('Y-m'));
-        $body .= '<section class="kpis"><div class="kpi dark"><span class="t">Otwarte leady</span><span class="v">' . money($val) . '</span><span class="s">' . count($open) . ' ' . plural(count($open), 'lead', 'leady', 'leadów') . ' w ofertach, wartość netto</span></div><div class="kpis-r">'
+        partner_migrate(); $pn = trim((string)db()->query('SELECT name FROM partners ORDER BY id LIMIT 1')->fetchColumn()); $pn = $pn !== '' ? explode(' ', $pn)[0] : 'partner SEO';
+        $seo = array_filter($all, fn($l) => $l['source'] === 'seo'); $seoSt = []; foreach ($seo as $l) $seoSt[$l['id']] = lead_seo_state($l);
+        $seoDue = count(array_filter($seoSt, fn($x) => $x[0] === 'due')); $seoWait = count(array_filter($seoSt, fn($x) => $x[0] === 'wait'));
+        $body .= '<section class="kpis"><div class="kpi dark"><span class="t">Otwarte projekty</span><span class="v">' . money($val) . '</span><span class="s">' . count($open) . ' ' . plural(count($open), 'projekt', 'projekty', 'projektów') . ' w toku, wartość netto</span></div><div class="kpis-r">'
             . '<div class="kpi"><span class="t">Na dziś</span><span class="v' . ($due ? ' red' : '') . '">' . count($due) . '</span><span class="s">' . plural(count($due), 'follow-up', 'follow-upy', 'follow-upów') . ' do zrobienia</span>' . ($due ? '<a class="kpi-a" href="' . P . '?a=leads' . (($_GET['f'] ?? '') === 'due' ? '' : '&f=due#due') . '">' . (($_GET['f'] ?? '') === 'due' ? 'Ukryj' : 'Zobacz') . ' ' . icon('arrow') . '</a>' : '') . '</div>'
-            . '<div class="kpi"><span class="t">Wygrane w tym miesiącu</span><span class="v">' . count($wonM) . '</span><span class="s">' . money(array_sum(array_map(fn($l) => (int)$l['value'], $wonM))) . '</span></div></div></section>';
+            . '<div class="kpi"><span class="t">Wygrane w tym miesiącu</span><span class="v">' . count($wonM) . '</span><span class="s">' . money(array_sum(array_map(fn($l) => (int)$l['value'], $wonM))) . '</span></div>'
+            . '<div class="kpi"><span class="t">Z Google (' . e($pn) . ')</span><span class="v">' . count($seo) . '</span><span class="s">' . ($seoDue ? 'prowizja ' . money($seoDue * PARTNER_FEE, false) . ' zł brutto' : 'bez prowizji do zapłaty') . ($seoWait ? ', ' . $seoWait . ' czeka na zapłatę klienta' : '') . '</span></div></div></section>';
         if (($_GET['f'] ?? '') === 'due') {
             $rows = '';
             foreach ($due as $l) {
@@ -449,6 +463,7 @@ function view_leads(): never {
             }
             $body .= '<section class="card pad sec" id="due"><div class="hrow"><h2>Follow-upy na dziś</h2><a class="link" href="' . P . '?a=leads">Ukryj</a></div>' . ($rows ? '<ul class="due-l">' . $rows . '</ul>' : '<span class="mut">Wszystko zrobione na dziś.</span>') . '</section>';
         }
+        $seoN = [];
         $by = array_fill_keys(array_keys(LEAD_STAGES), ''); $cnt = array_fill_keys(array_keys(LEAD_STAGES), 0); $sum = array_fill_keys(array_keys(LEAD_STAGES), 0);
         $opts = fn($cur) => implode('', array_map(fn($k, $x) => '<option value="' . $k . '"' . ($k === $cur ? ' selected' : '') . '>' . $x . '</option>', array_keys(LEAD_STAGES), LEAD_STAGES));
         foreach ($all as $l) {
@@ -459,19 +474,20 @@ function view_leads(): never {
                 . '<a class="kc-t" href="' . $url . '">' . e($l['company'] ?: ($l['name'] ?: $l['website'])) . '</a>'
                 . (($l['company'] && $l['name']) ? '<span class="kc-b">' . e($l['name']) . '</span>' : '')
                 . ($l['value'] ? '<span class="kc-v">' . money((int)$l['value']) . '</span>' : '')
+                . (isset($seoSt[$l['id']]) ? '<span class="kc-seo ' . $seoSt[$l['id']][0] . '">' . e((PARTNER_CHAN[(string)($l['chan'] ?? '')] ?? '') !== 'Nie podano' && ($l['chan'] ?? '') !== '' ? PARTNER_CHAN[$l['chan']] . ' · ' : '') . e($seoSt[$l['id']][1]) . '</span>' : '')
                 . ($l['next_at'] ? '<span class="kc-d' . ($late ? ' late-t' : '') . '">' . ($late ? 'Dziś: ' : e(date('d.m', strtotime($l['next_at']))) . ': ') . e($l['next_note'] ?: 'kontakt') . '</span>' : '')
-                . '<div class="kc-f"><div class="ias">' . ia('eye', !empty($srcT = json_decode((string)$l['src'], true)['tender'] ?? null) ? 'Podgląd ogłoszenia' : 'Otwórz lead', !empty($srcT) ? P . '?a=tender&id=' . (int)$srcT : $url)
+                . '<div class="kc-f"><div class="ias">' . ia('eye', !empty($srcT = json_decode((string)$l['src'], true)['tender'] ?? null) ? 'Podgląd ogłoszenia' : 'Otwórz projekt', !empty($srcT) ? P . '?a=tender&id=' . (int)$srcT : $url)
                 . ($l['website'] !== '' && $l['website'] !== null ? ia('external', $l['source'] === 'przetarg' ? 'Ogłoszenie w serwisie' : 'Strona firmy', preg_match('#^https?://#', (string)$l['website']) ? (string)$l['website'] : 'https://' . $l['website'], ['blank' => true]) : '')
-                . ($l['quote_id'] ? ia('quote', 'Wycena', P . '?a=quote&id=' . (int)$l['quote_id']) : ia('spark', 'Przygotuj wycenę', P . '?a=quote_new&lead=' . $l['id'] . (ai_enabled() ? '&ai=1' : ''))) . ia('trash', 'Usuń', '', ['post' => 'lead_delete', 'id' => $l['id'], 'confirm' => 'Usunąć „' . ($l['company'] ?: $l['name'] ?: 'ten lead') . '” z ofert?']) . '</div>'
+                . ($l['quote_id'] ? ia('quote', 'Wycena', P . '?a=quote&id=' . (int)$l['quote_id']) : ia('spark', 'Przygotuj wycenę', P . '?a=quote_new&lead=' . $l['id'] . (ai_enabled() ? '&ai=1' : ''))) . ia('trash', 'Usuń', '', ['post' => 'lead_delete', 'id' => $l['id'], 'confirm' => 'Usunąć „' . ($l['company'] ?: $l['name'] ?: 'ten projekt') . '” z ofert?']) . '</div>'
                 . '<label class="kc-mv"><span class="sr">Przenieś do</span><select data-move>' . $opts($st) . '</select></label></div></article>';
-            $cnt[$st]++; $sum[$st] += (int)$l['value'];
+            $cnt[$st]++; $sum[$st] += (int)$l['value']; if (isset($seoSt[$l['id']])) $seoN[$st] = ($seoN[$st] ?? 0) + 1;
         }
-        $hint = ['new' => 'Zapytania, przetargi i firmy ze skanera.', 'contact' => 'Rozmawiamy, zbieramy wymagania.', 'offer' => 'Wycena u klienta.', 'nego' => 'Klient odpisał, ustalamy szczegóły.', 'won' => 'Do startu i faktury.', 'lost' => 'Nie tym razem.'];
+        $hint = ['new' => 'Zapytania z Google, formularza i poleceń.', 'contact' => 'Rozmawiamy, pytamy skąd klient o nas wie.', 'offer' => 'Wycena u klienta.', 'nego' => 'Klient odpisał, ustalamy szczegóły.', 'won' => 'Umowa. Po zapłacie klienta prowizja dla: ' . e($pn) . '.', 'lost' => 'Bez umowy, bez prowizji.'];
         $board = '';
         $sic = ['new' => 'inbox', 'contact' => 'chat', 'offer' => 'send', 'nego' => 'reply', 'won' => 'trophy', 'lost' => 'x'];
-        foreach (LEAD_STAGES as $k => $lbl) $board .= '<section class="kcol" data-st="' . $k . '"><header><b>' . icon($sic[$k]) . $lbl . '</b><span class="kc-n">' . $cnt[$k] . '</span></header><p class="kc-hint">' . ($sum[$k] ? money($sum[$k]) . ' netto' : $hint[$k]) . '</p><div class="kc-list">' . ($by[$k] ?: '<a class="kc-add" href="' . P . '?a=lead_new&stage=' . $k . '">' . icon('plus') . '<span>Dodaj</span></a>') . '</div></section>';
+        foreach (LEAD_STAGES as $k => $lbl) $board .= '<section class="kcol" data-st="' . $k . '"><header><b>' . icon($sic[$k]) . $lbl . '</b><span class="kc-n">' . $cnt[$k] . '</span></header><p class="kc-hint">' . ($sum[$k] ? money($sum[$k]) . ' netto' : $hint[$k]) . (!empty($seoN[$k]) ? ' · ' . $seoN[$k] . ' z Google' : '') . '</p><div class="kc-list">' . ($by[$k] ?: '<a class="kc-add" href="' . P . '?a=lead_new&stage=' . $k . '">' . icon('plus') . '<span>Dodaj</span></a>') . '</div></section>';
         $body .= '<section class="card"><nav class="tabs">' . $tabs . '</nav><div class="pad" style="padding-top:14px;padding-bottom:14px"><span class="mut" style="font-size:14px">Przeciągnij kartę do innej kolumny (na telefonie przytrzymaj kartę albo wybierz etap z listy na karcie).</span></div></section>'
-            . ($all ? '<div class="kboard" id="kboard" data-move-url="lead_move">' . $board . '</div>' : '<section class="card"><div class="empty">Pusto. Dodaj lead, zapisz przetarg albo przeskanuj strony firm.</div></section>');
+            . ($all ? '<div class="kboard" id="kboard" data-move-url="lead_move">' . $board . '</div>' : '<section class="card"><div class="empty">Pusto. Dodaj pierwszy projekt i zaznacz źródło „Google (SEO)”, jeśli klient znalazł nas w wyszukiwarce.</div></section>');
     } elseif ($tab === 'tenders') {
         $all = db()->query("SELECT * FROM tenders WHERE status = 'new' AND src IN ('bzp','ted','bk') AND (deadline IS NULL OR deadline = '' OR deadline >= date('now')) ORDER BY score DESC, deadline LIMIT 300")->fetchAll();
         $cat = (string)($_GET['c'] ?? 'all'); if ($cat !== 'all' && !isset(TENDER_CATS[$cat])) $cat = 'all';
@@ -524,7 +540,7 @@ function view_leads(): never {
             . '<div class="hrow" style="flex-wrap:wrap"><span class="mut" style="font-size:14px">Sprawdzimy HTTPS, wersję mobilną, szybkość (PageSpeed), aktualność i dane kontaktowe. Każda strona trafi do ofert z oceną potencjału.</span><button class="btn" data-busy>' . icon('search') . ' Skanuj</button></div></form>'
             . ($tr ? '<div class="tw"><table class="list"><tbody>' . $tr . '</tbody></table></div>' : '') . '</section>';
     }
-    page('Leady', 'leads', $body, 'Nowi klienci dla Creative Vision', '<a class="btn" href="' . P . '?a=lead_new">Nowy lead ' . icon('plus') . '</a>');
+    page('Projekty', 'leads', $body, 'Nowi klienci dla Creative Vision', '<a class="btn" href="' . P . '?a=lead_new">Nowy projekt ' . icon('plus') . '</a>');
 }
 
 function view_lead(?array $l): never {
@@ -536,10 +552,10 @@ function view_lead(?array $l): never {
         . '<label class="f">Strona lub link<input class="in" name="website" value="' . $v('website') . '"></label><label class="f">Wartość netto (szacunkowo)<input class="in" name="value" inputmode="decimal" value="' . (!empty($l['value']) ? money((int)$l['value'], false) : '') . '"></label>'
         . '<label class="f">Źródło<select class="in" name="source">' . $opt(LEAD_SOURCES, (string)($l['source'] ?? 'reczne')) . '</select></label><label class="f">Etap<select class="in" name="stage">' . $opt(LEAD_STAGES, (string)($l['stage'] ?? (isset(LEAD_STAGES[(string)($_GET['stage'] ?? '')]) ? (string)$_GET['stage'] : 'new'))) . '</select></label>'
         . '<label class="f">Kanał kontaktu<select class="in" name="chan">' . $opt(PARTNER_CHAN, (string)($l['chan'] ?? '')) . '</select></label><label class="f">Skąd klient o nas wie (jego słowa)<input class="in" name="heard" value="' . $v('heard') . '" placeholder="np. znalazłem w Google, szukałem strony dla firmy"></label>'
-        . '<label class="f">Klient zapłacił pierwszą fakturę (data)<input class="in" type="date" name="paid_at" value="' . $v('paid_at') . '"></label><span class="mut" style="font-size:14px;align-self:end">Źródło „Google (SEO)” pokazuje lead partnerowi SEO. Prowizja liczy się od daty zapłaty.</span>'
+        . '<label class="f">Klient zapłacił pierwszą fakturę (data)<input class="in" type="date" name="paid_at" value="' . $v('paid_at') . '"></label><span class="mut" style="font-size:14px;align-self:end">Źródło „Google (SEO)” pokazuje projekt partnerowi SEO. Prowizja liczy się od daty zapłaty.</span>'
         . '<label class="f">Następny krok, kiedy<input class="in" type="date" name="next_at" value="' . $v('next_at') . '"></label><label class="f">Co zrobić<input class="in" name="next_note" value="' . $v('next_note') . '" placeholder="np. zadzwonić z propozycją"></label></div>'
-        . '<label class="f">Notatki<textarea class="in" name="notes" rows="6">' . $v('notes') . '</textarea></label><button class="btn">Zapisz lead</button></form>';
-    if (!$l) { $GLOBALS['back'] = [P . '?a=leads', 'Leady']; page('Nowy lead', 'leads', '<section class="card pad sec" style="max-width:860px">' . $form . '</section>', 'Oferty'); }
+        . '<label class="f">Notatki<textarea class="in" name="notes" rows="6">' . $v('notes') . '</textarea></label><button class="btn">Zapisz projekt</button></form>';
+    if (!$l) { $GLOBALS['back'] = [P . '?a=leads', 'Projekty']; page('Nowy projekt', 'leads', '<section class="card pad sec" style="max-width:860px">' . $form . '</section>', 'Oferty'); }
     $id = (int)$l['id']; $l = lead_full($id) ?? $l;
     $f = fn($a, $label, $cls = 'btn ghost', $extra = '') => '<form method="post" action="' . P . '?a=' . $a . '">' . csrf_field() . '<input type="hidden" name="id" value="' . $id . '">' . $extra . '<button class="' . $cls . '">' . $label . '</button></form>';
     $stages = ''; foreach (LEAD_STAGES as $k => $x) if ($k !== $l['stage']) $stages .= $f('lead_stage', $x, 'btn ghost sm', '<input type="hidden" name="stage" value="' . $k . '">');
@@ -584,7 +600,7 @@ function view_lead(?array $l): never {
     $body = '<div class="cols"><div class="wide sec">' . $todoBox . $audit . '<section class="card pad sec"><h2>Dane i notatki</h2>' . $form . '</section></div>'
         . '<aside class="side"><div class="card pad sec">' . $hero . '<div class="acts-col">' . $acts . '</div><details class="more"><summary>Następny krok</summary>' . $next . '</details><details class="more"><summary>Zmień etap</summary><div class="inl">' . $stages . '</div></details>'
         . '<details class="more"><summary>Usuń</summary>' . $f('lead_delete', 'Usuń lead', 'btn danger') . '</details></div></aside></div>';
-    $GLOBALS['back'] = [P . '?a=leads', 'Leady']; $GLOBALS['pgcls'] = 'pg-inv';
+    $GLOBALS['back'] = [P . '?a=leads', 'Projekty']; $GLOBALS['pgcls'] = 'pg-inv';
     page($l['company'] ?: ($l['name'] ?: 'Lead'), 'leads', $body, 'Lead');
 }
 
@@ -597,7 +613,7 @@ function view_tender(int $id): never {
     $left = $t['deadline'] ? days_between(today(), substr($t['deadline'], 0, 10)) : null;
     $f = fn($a, $l, $c = 'btn') => '<form method="post" action="' . P . '?a=' . $a . '">' . csrf_field() . '<input type="hidden" name="id" value="' . $t['id'] . '"><button class="' . $c . '" style="width:100%">' . $l . '</button></form>';
     $acts = $f('tender_quote', icon('spark') . ' Wyceń' . (ai_enabled() ? ' z AI' : ''))
-        . ($t['lead_id'] ? '<a class="btn ghost" href="' . P . '?a=lead&id=' . $t['lead_id'] . '">Lead w ofertach ' . icon('arrow') . '</a>' : $f('tender_lead', icon('target') . ' Do ofert', 'btn ghost'))
+        . ($t['lead_id'] ? '<a class="btn ghost" href="' . P . '?a=lead&id=' . $t['lead_id'] . '">Projekt w ofertach ' . icon('arrow') . '</a>' : $f('tender_lead', icon('target') . ' Do ofert', 'btn ghost'))
         . '<a class="btn ghost" href="' . e($t['url']) . '" target="_blank" rel="noopener">Otwórz ogłoszenie ' . (['bk' => 'w Bazie Konkurencyjności', 'bzp' => 'w BZP', 'ted' => 'w TED'][$t['src']] ?? '') . ' ↗</a>'
         . ($t['status'] !== 'hidden' && !$t['lead_id'] ? $f('tender_hide', icon('x') . ' Ignoruj', 'btn ghost ignore') : '');
     $t['body'] = $body; tender_summary($t);

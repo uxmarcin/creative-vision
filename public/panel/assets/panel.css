@@ -974,3 +974,7 @@ html.loading .main{opacity:.55;transition:opacity .25s .15s}
 .editw svg{flex:0 0 18px;width:18px;height:18px;margin-top:1px}
 .ia.off{color:var(--red)}
 .ia.off:hover{color:var(--red)}
+
+/* Leady z Google: rozliczenie z partnerem SEO (22.12.2026) */
+.kc-seo{display:inline-flex;align-self:flex-start;font-size:12.5px;font-weight:600;line-height:1.3;padding:5px 9px;border-radius:8px;background:#EEF2FF;color:#2B3FBF}
+.kc-seo.due{background:#E3F6E8;color:#17663A}.kc-seo.wait{background:#FFF3D6;color:#7A5200}.kc-seo.lost,.kc-seo.low{background:#F1F1F1;color:#666}
