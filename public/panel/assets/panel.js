@@ -131,7 +131,7 @@
       recount(); card.animate && card.animate([{ background: '#E8EDFE' }, { background: '#fff' }], { duration: 700 });
       kpost(card.getAttribute('data-id'), st).then(function (j) { if (!j.ok) location.reload(); }).catch(function () { location.reload(); });
     };
-    kb.addEventListener('change', function (e) { var s = e.target.closest('[data-move]'); if (!s) return; var col = $('.kcol[data-st="' + s.value + '"]', kb); if (col) moveTo(s.closest('.kcard'), col); });
+    kb.addEventListener('change', function (e) { var s = e.target.closest('[data-move]'); if (!s) return; var col = $('.kcol[data-st="' + s.value + '"]', kb); if (col) moveTo(s.closest('.kcard'), col); else kpost(s.closest('.kcard').getAttribute('data-id'), s.value).then(function () { location.reload(); }).catch(function () { location.reload(); }); });
     var drag = null, sx = 0, sy = 0, timer = null, overCol = null, moved = false;
     var colAt = function (x, y) { var el = document.elementFromPoint(x, y); return el && el.closest('.kcol'); };
     var start = function (card, x, y) {
