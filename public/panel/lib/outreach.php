@@ -233,54 +233,7 @@ function run_outreach(): int {
     return $n;
 }
 
-// ---------- nowe firmy z KRS ----------
-function krs_get(string $url): array { $r = http_get($url, 20, ['Accept: application/json']); return [$r['code'], json_decode((string)$r['body'], true)]; }
-function krs_pkd_score(array $pkd): int { $d = substr(preg_replace('/\D/', '', (string)($pkd['kodDzial'] ?? '')), 0, 2); return PKD_FIT[$d] ?? 0; }
-/** Raz dziennie biuletyn KRS z wczoraj, potem po trochę odpisów przy każdym uruchomieniu crona. */
-function run_krs(): int {
-    outreach_migrate(); if (setting('krs_on') === '0') return 0;
-    $q = json_decode(setting('krs_q') ?: '[]', true) ?: [];
-    $day = date('Y-m-d', strtotime('-1 day'));
-    if (setting('krs_day') !== $day) {
-        [$code, $list] = krs_get('https://api-krs.ms.gov.pl/api/Krs/Biuletyn/' . $day . '?godzinaOd=00&godzinaDo=23');
-        if ($code === 200 && is_array($list)) {
-            $nums = array_values(array_unique(array_map('intval', $list))); rsort($nums);
-            $max = (int)setting('krs_max'); if ($max === 0) $max = ($nums[0] ?? 0) - 400;
-            $new = array_values(array_filter($nums, fn($n) => $n > $max));
-            $q = array_values(array_unique(array_merge($q, $new))); if ($nums) set_setting('krs_max', (string)max($max, $nums[0]));
-            set_setting('krs_day', $day);
-        }
-    }
-    if (!$q) { set_setting('krs_q', '[]'); return 0; }
-    $woj = array_filter(array_map('trim', explode(',', mb_strtoupper(setting('krs_woj') ?: 'PODKARPACKIE'))));
-    $t0 = time(); $added = 0; $min = (int)(setting('krs_min') ?: 40);
-    while ($q && time() - $t0 < 40) {
-        $n = array_shift($q);
-        [$code, $j] = krs_get('https://api-krs.ms.gov.pl/api/krs/OdpisAktualny/' . str_pad((string)$n, 10, '0', STR_PAD_LEFT) . '?rejestr=P&format=json');
-        if ($code !== 200 || empty($j['odpis'])) continue;
-        $h = $j['odpis']['naglowekA'] ?? []; $d1 = $j['odpis']['dane']['dzial1'] ?? [];
-        $reg = DateTime::createFromFormat('d.m.Y', (string)($h['dataRejestracjiWKRS'] ?? ''));
-        if (!$reg || $reg->getTimestamp() < strtotime('-30 days')) continue;
-        $sie = $d1['siedzibaIAdres']['siedziba'] ?? []; if ($woj && !in_array(mb_strtoupper((string)($sie['wojewodztwo'] ?? '')), $woj, true)) continue;
-        $form = (string)($d1['danePodmiotu']['formaPrawna'] ?? '');
-        $pkd = $j['odpis']['dane']['dzial3']['przedmiotDzialalnosci']['przedmiotPrzewazajacejDzialalnosci'][0] ?? [];
-        $score = 30 + krs_pkd_score($pkd) + (str_contains($form, 'KOMANDYTOWA') || str_contains($form, 'AKCYJNA') ? 15 : 0) + (str_contains(mb_strtoupper((string)($sie['miejscowosc'] ?? '')), 'RZESZÓW') ? 10 : 0);
-        if ($score < $min) continue;
-        $krs = (string)($h['numerKRS'] ?? str_pad((string)$n, 10, '0', STR_PAD_LEFT));
-        $ex = db()->prepare('SELECT 1 FROM leads WHERE krs = ?'); $ex->execute([$krs]); if ($ex->fetchColumn()) continue;
-        $ad = $d1['siedzibaIAdres']['adres'] ?? [];
-        $addr = trim(trim(($ad['ulica'] ?? '') . ' ' . ($ad['nrDomu'] ?? '') . (!empty($ad['nrLokalu']) ? '/' . $ad['nrLokalu'] : '')) . "\n" . ($ad['kodPocztowy'] ?? '') . ' ' . ($ad['miejscowosc'] ?? ''));
-        $name = mb_convert_case(mb_strtolower((string)($d1['danePodmiotu']['nazwa'] ?? '')), MB_CASE_TITLE);
-        $name = preg_replace(['/Spółka Z Ograniczoną Odpowiedzialnością/u', '/Spółka Komandytowa/u', '/Spółka Jawna/u', '/Spółka Akcyjna/u'], ['sp. z o.o.', 'sp.k.', 'sp.j.', 'S.A.'], $name);
-        $lid = lead_save(['company' => $name, 'name' => '', 'source' => 'krs', 'stage' => 'new', 'score' => min(100, $score), 'next_at' => today(), 'next_note' => 'Wyślij list z kodem QR (nowa firma)',
-            'notes' => 'Nowa firma w KRS (' . $reg->format('d.m.Y') . '). ' . $form . '. Działalność: ' . mb_strtolower((string)($pkd['opis'] ?? '')) . '.', 'src' => ['krs' => $krs]]);
-        db()->prepare('UPDATE leads SET krs = ?, nip = ?, address = ?, offer = ? WHERE id = ?')->execute([$krs, (string)($d1['danePodmiotu']['identyfikatory']['nip'] ?? ''), $addr, 'start', $lid]);
-        $added++;
-    }
-    set_setting('krs_q', json_encode(array_slice($q, 0, 2000)));
-    if ($added && function_exists('push_send')) push_send($added === 1 ? 'Nowa firma do listu' : $added . ' nowe firmy do listu', 'Z KRS, ' . implode(', ', array_map(fn($w) => mb_convert_case(mb_strtolower($w), MB_CASE_TITLE), $woj)) . '. Pobierz listy w zakładce Leady.', '/panel?a=leads', 'krs');
-    return $added;
-}
+// Pobieranie nowych firm z KRS i automatyczne serie maili wyłączone 22.12.2026 (decyzja Marcina).
 
 // ---------- publiczny formularz zgody (l.php) ----------
 /** Zapis zgody z formularza: zwraca id leada. */

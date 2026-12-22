@@ -13,6 +13,7 @@ require_once __DIR__ . '/lib/quotes.php';
 require_once __DIR__ . '/lib/books.php';
 require_once __DIR__ . '/lib/push.php';
 require_once __DIR__ . '/lib/leads.php';
+require_once __DIR__ . '/lib/partner.php';
 require_once __DIR__ . '/lib/ai.php';
 require_once __DIR__ . '/lib/tfa.php';
 require_once __DIR__ . '/lib/home.php';
@@ -149,8 +150,9 @@ if ($post) {
     check_csrf();
     $id = (int)($_POST['id'] ?? 0);
     switch ($a) {
+        case 'partner_add': case 'partner_invite': case 'partner_delete': partner_post($a);
         case 'quote_save': case 'quote_send': case 'quote_ai_msg': case 'quote_status': case 'quote_invoice': case 'quote_delete': quote_post($a);
-        case 'lead_addr': case 'lead_offer': case 'lead_letter_sent': case 'lead_seq_stop': case 'lead_save': case 'lead_stage': case 'lead_next': case 'lead_delete': case 'lead_from_mail': case 'tender_lead': case 'tender_quote': case 'tender_hide': case 'lead_move': case 'tenders_fetch': case 'tender_settings': case 'jobs_fetch': case 'jobs_settings': case 'scan': case 'lead_rescan': leads_post($a);
+        case 'krs_purge': case 'lead_addr': case 'lead_offer': case 'lead_letter_sent': case 'lead_seq_stop': case 'lead_save': case 'lead_stage': case 'lead_next': case 'lead_delete': case 'lead_from_mail': case 'tender_lead': case 'tender_quote': case 'tender_hide': case 'lead_move': case 'tenders_fetch': case 'tender_settings': case 'jobs_fetch': case 'jobs_settings': case 'scan': case 'lead_rescan': leads_post($a);
         case 'ai_quote':
             header('Content-Type: application/json; charset=utf-8'); @set_time_limit(150);
             try { echo json_encode(['ok' => true] + ai_quote((string)($_POST['ctx'] ?? ''), trim((string)($_POST['brief'] ?? '')), trim((string)($_POST['client'] ?? ''))), JSON_UNESCAPED_UNICODE); }
@@ -1304,6 +1306,7 @@ function view_settings(): never {
             . '<div class="hrow" style="justify-content:flex-start;flex-wrap:wrap"><button class="btn ghost">Zapisz pocztę kontakt@</button>' . ($has ? '<label class="check" style="font-size:13px"><input type="checkbox" name="imap_pass_clear" value="1"> Usuń zapisane hasło</label>' : '') . '</div></form>'
             . ($has ? '<form method="post" action="' . P . '?a=mail_check">' . csrf_field() . '<input type="hidden" name="acc" value="k"><button class="link">Sprawdź połączenie ze skrzynką</button></form>' : '') . '</section>';
             mail_acc('f'); return $h; })()
+        . partner_settings_html()
         . '<section class="card pad sec" id="ai"><h2>AI do wycen</h2><span class="mut" style="font-size:14px">Przycisk „Przygotuj z AI” w wycenie układa etapy, godziny i ceny z Twojego cennika na podstawie zapytania klienta. Działa na Twoim kluczu API z console.anthropic.com (płatność za użycie, jedna wycena to zwykle kilka groszy). Treść zapytania idzie do API Anthropic tylko w chwili kliknięcia. Klucz zapisujemy wyłącznie w bazie panelu na serwerze.</span>'
             . '<form class="sec" method="post" action="' . P . '?a=ai_settings">' . csrf_field()
             . '<div class="grid2"><label class="f">Klucz API Anthropic' . (setting('ai_key') !== '' ? ' (zapisany, wpisz nowy, aby zmienić)' : '') . '<input class="in" type="password" name="ai_key" autocomplete="off" placeholder="' . (setting('ai_key') !== '' ? '••••••••••••' : 'sk-ant-…') . '"></label>'
