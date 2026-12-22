@@ -94,6 +94,10 @@ krsort($by);
 $tb = '';
 foreach ($rows as $r) $tb .= '<tr><td>' . e(date('d.m.Y', strtotime($r['date']))) . '</td><td>' . e($r['client']) . '</td><td>' . e($r['chan']) . ($r['heard'] !== '' ? '<br><span class="mut">' . (str_starts_with($r['heard'], 'Zapisane automatycznie') ? e($r['heard']) : '„' . e($r['heard']) . '”') . '</span>' : '') . '</td><td>' . e($r['stage']) . '</td>'
     . '<td><span class="chip ' . $r['st'] . '">' . e($r['txt']) . '</span>' . ($r['st'] === 'due' ? '<br><span class="mut">' . money($r['fee'], false) . ' zł brutto · klient zapłacił ' . e(date('d.m.Y', strtotime((string)$r['paid']))) . '</span>' : '') . '</td></tr>';
+$fm = '';
+foreach (partner_form_msgs((string)$me['since']) as $f) $fm .= '<tr><td>' . e(date('d.m.Y H:i', strtotime($f['at']))) . '</td><td>' . e($f['who']) . ($f['site'] !== '' ? '<br><span class="mut">' . e($f['site']) . '</span>' : '') . '</td>'
+    . '<td>' . ($f['kind'] !== '' ? '<b>' . e($f['kind']) . '</b><br>' : '') . ($f['msg'] !== '' ? nl2br(e($f['msg'])) : '<span class="mut">Bez treści</span>') . '</td>'
+    . '<td>' . e(ucfirst($f['et'])) . '<br><span class="chip ' . ($f['seo'] ? 'due' : 'open') . '">' . e($f['as']) . '</span></td></tr>';
 $mt = '';
 foreach ($by as $m => $v) $mt .= '<tr><td>' . e(['styczeń', 'luty', 'marzec', 'kwiecień', 'maj', 'czerwiec', 'lipiec', 'sierpień', 'wrzesień', 'październik', 'listopad', 'grudzień'][(int)substr($m, 5, 2) - 1] . ' ' . substr($m, 0, 4)) . '</td><td>' . (int)($v / PARTNER_FEE) . '</td><td>' . money($v, false) . ' zł brutto</td></tr>';
 pp_page('Panel partnera', '<div class="top"><b>creative vision · partner</b><form method="post" action="' . PP . '?a=logout">' . csrf_field() . '<button>Wyloguj (' . e($me['name']) . ')</button></form></div><main class="w">'
@@ -101,4 +105,6 @@ pp_page('Panel partnera', '<div class="top"><b>creative vision · partner</b><fo
     . '<div class="kpi"><div><b>' . $cnt['all'] . '</b><span>zapytań z Google</span></div><div><b>' . $cnt['won'] . '</b><span>zawartych umów</span></div><div><b>' . $cnt['wait'] . '</b><span>czeka na zapłatę klienta</span></div><div><b>' . money($sum, false) . ' zł</b><span>prowizji należnej łącznie (brutto)</span></div></div>'
     . ($mt !== '' ? '<h2>Prowizja według miesiąca zapłaty</h2><div class="tw"><table style="min-width:0"><tr><th>Miesiąc</th><th>Klienci</th><th>Do faktury</th></tr>' . $mt . '</table></div>' : '')
     . '<h2>Lista zapytań</h2>' . ($tb !== '' ? '<div class="tw"><table><tr><th>Data</th><th>Klient</th><th>Kanał i źródło</th><th>Etap</th><th>Rozliczenie</th></tr>' . $tb . '</table></div>' : '<p>Nie ma jeszcze zapytań z Google. Pojawią się tu, gdy tylko zostaną wpisane.</p>')
-    . '<p class="mut" style="margin-top:20px">Dane kontaktowe klientów, treść rozmów i kwoty zleceń nie są tu pokazywane.</p></main>');
+    . '<h2>Wszystkie wiadomości z formularza</h2><p class="mut">Każde zgłoszenie z formularza na stronie, także spoza Google. Źródło wejścia zapisuje strona automatycznie w chwili wysłania.</p>'
+    . ($fm !== '' ? '<div class="tw"><table><tr><th>Data</th><th>Kto</th><th>Wiadomość</th><th>Źródło wejścia</th></tr>' . $fm . '</table></div>' : '<p>Nie ma jeszcze wiadomości z formularza.</p>')
+    . '<p class="mut" style="margin-top:20px">Adresy e-mail, telefony i kwoty zleceń nie są tu pokazywane. Są objęte poufnością z umowy.</p></main>');

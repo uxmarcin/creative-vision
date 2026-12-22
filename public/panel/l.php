@@ -50,7 +50,9 @@ if (($_GET['a'] ?? '') === 'form') {
     $in['msg'] .= "\nŹródło wejścia: " . $et;
     if (!$in['ce'] && !$eid) { $eid = lead_save(['company' => $in['site'] ?: $em, 'name' => $in['name'], 'email' => $em, 'phone' => $in['phone'], 'website' => $in['site'], 'source' => 'formularz', 'stage' => 'new', 'notes' => $in['msg'], 'next_at' => today(), 'next_note' => 'Odpowiedz na zapytanie ze strony']); }
     elseif ($in['ce']) $eid = consent_save($eid ? lead_full($eid) : null, $in);
-    if ($eid) { partner_migrate();
+    partner_migrate();
+    db()->prepare('INSERT INTO form_msgs (at, name, site, kind, page, msg, ek, et, lead_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)')->execute([now(), $in['name'], $in['site'], mb_substr($kind, 0, 40), mb_substr((string)($j['page'] ?? ''), 0, 120), mb_substr(trim((string)($j['msg'] ?? '')), 0, 3000), $ek, $et, $eid ?: null]);
+    if ($eid) {
         if ($isNew) db()->prepare("UPDATE leads SET chan = 'formularz', heard = ?, source = CASE WHEN ? = 'seo' THEN 'seo' ELSE source END WHERE id = ?")->execute(['Zapisane automatycznie: ' . $et, $ek, $eid]);
         else db()->prepare("UPDATE leads SET notes = trim(coalesce(notes, '') || ?) WHERE id = ?")->execute(["\n" . date('d.m.Y') . ' ponowne zapytanie z formularza, źródło wejścia: ' . $et, $eid]); }
     if ($in['ce'] && $eid) { $l = lead_full($eid); if ($l && $l['seq'] === 0) lead_send($eid, 1); }

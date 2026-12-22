@@ -12,6 +12,7 @@ function partner_migrate(): void {
     leads_migrate();
     db()->exec('CREATE TABLE IF NOT EXISTS partners (id INTEGER PRIMARY KEY, name TEXT NOT NULL, email TEXT UNIQUE NOT NULL, pass TEXT, since TEXT NOT NULL, invite TEXT, invite_exp INTEGER, gen INTEGER NOT NULL DEFAULT 0, last_login TEXT, created TEXT NOT NULL)');
     $c = array_column(db()->query('PRAGMA table_info(leads)')->fetchAll(PDO::FETCH_ASSOC), 'name');
+    db()->exec('CREATE TABLE IF NOT EXISTS form_msgs (id INTEGER PRIMARY KEY, at TEXT NOT NULL, name TEXT, site TEXT, kind TEXT, page TEXT, msg TEXT, ek TEXT, et TEXT, lead_id INTEGER)');
     if (!in_array('heard', $c, true)) { db()->exec('ALTER TABLE leads ADD COLUMN heard TEXT'); db()->exec('ALTER TABLE leads ADD COLUMN chan TEXT'); db()->exec('ALTER TABLE leads ADD COLUMN paid_at TEXT'); }
 }
 
@@ -44,6 +45,19 @@ function partner_rows(string $since): array {
     return $out;
 }
 
+/** Wszystkie wiadomości z formularza strony od daty startu partnera, najnowsze pierwsze. Bez e-maili i telefonów. */
+function partner_form_msgs(string $since): array {
+    partner_migrate();
+    $s = db()->prepare('SELECT f.*, l.source AS lsrc, l.stage AS lstage FROM form_msgs f LEFT JOIN leads l ON l.id = f.lead_id WHERE substr(f.at, 1, 10) >= ? ORDER BY f.id DESC LIMIT 500'); $s->execute([$since]);
+    $out = [];
+    foreach ($s->fetchAll() as $f) {
+        $seo = ($f['lsrc'] ?? '') === 'seo';
+        $out[] = ['at' => (string)$f['at'], 'who' => trim((string)$f['name']) !== '' ? (string)$f['name'] : 'Bez imienia', 'site' => (string)$f['site'], 'kind' => (string)$f['kind'], 'page' => (string)$f['page'], 'msg' => (string)$f['msg'], 'et' => (string)$f['et'],
+            'as' => $f['lead_id'] && $f['lsrc'] === null ? 'Projekt usunięty' : ($seo ? 'Liczy się jako zapytanie z Google' : 'Inne źródło: ' . (LEAD_SOURCES[(string)$f['lsrc']] ?? 'formularz')), 'seo' => $seo];
+    }
+    return $out;
+}
+
 /** Źródło wejścia zapisane przez stronę (sessionStorage cv-src) → [rodzaj, opis po polsku]. Rodzaje: seo, ads, ref, direct. */
 function entry_source(string $src): array {
     $src = mb_substr(trim($src), 0, 400); $p = [];
@@ -63,7 +77,7 @@ function entry_source(string $src): array {
 // ---------- strona panelu: Ustawienia → Partner SEO ----------
 function partner_settings_html(): string {
     partner_migrate();
-    $h = '<section class="card pad sec" id="partner"><h2>Partner SEO</h2><span class="mut" style="font-size:14px">Osobne konto dla partnera. Widzi tylko zapytania ze źródłem „Google (SEO)”: datę, firmę, kanał, etap i rozliczenie prowizji. '
+    $h = '<section class="card pad sec" id="partner"><h2>Partner SEO</h2><span class="mut" style="font-size:14px">Osobne konto dla partnera. Widzi każdą wiadomość z formularza strony (treść i źródło wejścia, bez e-maili i telefonów) oraz zapytania ze źródłem „Google (SEO)”: datę, firmę, kanał, etap i rozliczenie prowizji. '
         . 'Nie widzi maili, telefonów, wycen ani faktur. Prowizja: ' . money(PARTNER_FEE, false) . ' zł brutto za klienta, gdy pierwsza umowa ma co najmniej ' . money(PARTNER_MIN, false) . ' zł netto i klient zapłacił.</span>';
     $link = $_SESSION['partner_link'] ?? null; unset($_SESSION['partner_link']);
     if ($link) $h .= '<div class="flash" role="status" style="margin-top:14px">Link do ustawienia hasła (działa 7 dni, jeden raz). Wyślij go partnerowi sam:<br><input class="in" readonly value="' . e($link) . '" onfocus="this.select()" style="margin-top:8px"></div>';
