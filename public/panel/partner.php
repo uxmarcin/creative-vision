@@ -92,7 +92,7 @@ foreach ($rows as $r) {
 }
 krsort($by);
 $tb = '';
-foreach ($rows as $r) $tb .= '<tr><td>' . e(date('d.m.Y', strtotime($r['date']))) . '</td><td>' . e($r['client']) . '</td><td>' . e($r['chan']) . ($r['heard'] !== '' ? '<br><span class="mut">„' . e($r['heard']) . '”</span>' : '') . '</td><td>' . e($r['stage']) . '</td>'
+foreach ($rows as $r) $tb .= '<tr><td>' . e(date('d.m.Y', strtotime($r['date']))) . '</td><td>' . e($r['client']) . '</td><td>' . e($r['chan']) . ($r['heard'] !== '' ? '<br><span class="mut">' . (str_starts_with($r['heard'], 'Zapisane automatycznie') ? e($r['heard']) : '„' . e($r['heard']) . '”') . '</span>' : '') . '</td><td>' . e($r['stage']) . '</td>'
     . '<td><span class="chip ' . $r['st'] . '">' . e($r['txt']) . '</span>' . ($r['st'] === 'due' ? '<br><span class="mut">' . money($r['fee'], false) . ' zł brutto · klient zapłacił ' . e(date('d.m.Y', strtotime((string)$r['paid']))) . '</span>' : '') . '</td></tr>';
 $mt = '';
 foreach ($by as $m => $v) $mt .= '<tr><td>' . e(['styczeń', 'luty', 'marzec', 'kwiecień', 'maj', 'czerwiec', 'lipiec', 'sierpień', 'wrzesień', 'październik', 'listopad', 'grudzień'][(int)substr($m, 5, 2) - 1] . ' ' . substr($m, 0, 4)) . '</td><td>' . (int)($v / PARTNER_FEE) . '</td><td>' . money($v, false) . ' zł brutto</td></tr>';

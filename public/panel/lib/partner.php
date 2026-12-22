@@ -44,6 +44,22 @@ function partner_rows(string $since): array {
     return $out;
 }
 
+/** Źródło wejścia zapisane przez stronę (sessionStorage cv-src) → [rodzaj, opis po polsku]. Rodzaje: seo, ads, ref, direct. */
+function entry_source(string $src): array {
+    $src = mb_substr(trim($src), 0, 400); $p = [];
+    foreach (explode(' · ', $src) as $part) { $kv = explode('=', $part, 2); if (count($kv) === 2) $p[$kv[0]] = $kv[1]; }
+    $first = isset($p['wejscie']) ? ', pierwsza strona ' . mb_substr($p['wejscie'], 0, 80) : '';
+    $med = strtolower((string)($p['utm_medium'] ?? ''));
+    if (!empty($p['gclid']) || in_array($med, ['cpc', 'ppc', 'paid', 'paidsearch', 'paid_social', 'display'], true)) return ['ads', 'płatna reklama' . (!empty($p['utm_campaign']) ? ' (kampania ' . mb_substr($p['utm_campaign'], 0, 60) . ')' : '') . $first];
+    $ref = (string)($p['ref'] ?? ''); $host = strtolower((string)(parse_url($ref, PHP_URL_HOST) ?: ''));
+    if (str_starts_with($ref, 'android-app://com.google.')) $host = 'google.com';
+    $host = preg_replace('/^(www|m|l)\./', '', $host);
+    if (!empty($p['utm_source']) && $med !== 'organic') return ['ref', 'link z oznaczeniem ' . mb_substr($p['utm_source'], 0, 40) . ($med !== '' ? ' / ' . $med : '') . $first];
+    if ($host !== '' && preg_match('/(^|\.)(google\.[a-z.]+|bing\.com|duckduckgo\.com|yahoo\.com|ecosia\.org|search\.brave\.com|startpage\.com|qwant\.com|seznam\.cz|yandex\.[a-z]+)$/', $host)) return ['seo', 'wyszukiwarka ' . $host . $first];
+    if ($host !== '') return ['ref', 'link ze strony ' . $host . $first];
+    return ['direct', 'wejście bezpośrednie (wpisany adres, zakładka albo brak danych)' . $first];
+}
+
 // ---------- strona panelu: Ustawienia → Partner SEO ----------
 function partner_settings_html(): string {
     partner_migrate();

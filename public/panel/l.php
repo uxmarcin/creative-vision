@@ -6,6 +6,7 @@ declare(strict_types=1);
 require __DIR__ . '/lib/boot.php';
 require_once __DIR__ . '/lib/leads.php';
 require_once __DIR__ . '/lib/outreach.php';
+require_once __DIR__ . '/lib/partner.php';
 
 security_headers();
 header('Cache-Control: no-store');
@@ -45,8 +46,13 @@ if (($_GET['a'] ?? '') === 'form') {
     $in = ['email' => $em, 'phone' => mb_substr(trim((string)($j['phone'] ?? '')), 0, 40), 'site' => normalize_domain((string)($j['site'] ?? '')), 'company' => '', 'name' => mb_substr(trim((string)($j['name'] ?? '')), 0, 80),
         'msg' => 'Formularz na ' . mb_substr((string)($j['page'] ?? ''), 0, 120) . ($kind ? ' · ' . $kind : '') . "\n" . mb_substr(trim((string)($j['msg'] ?? '')), 0, 3000), 'ce' => !empty($j['mk']), 'cp' => false, 'where' => 'formularz wyceny na ' . mb_substr((string)($j['page'] ?? ''), 0, 120), 'offer' => $offer];
     $ex = db()->prepare("SELECT id FROM leads WHERE lower(email) = lower(?) AND stage NOT IN ('won','lost') ORDER BY id DESC LIMIT 1"); $ex->execute([$em]); $eid = (int)$ex->fetchColumn();
+    $isNew = !$eid; [$ek, $et] = entry_source((string)($j['src'] ?? ''));
+    $in['msg'] .= "\nŹródło wejścia: " . $et;
     if (!$in['ce'] && !$eid) { $eid = lead_save(['company' => $in['site'] ?: $em, 'name' => $in['name'], 'email' => $em, 'phone' => $in['phone'], 'website' => $in['site'], 'source' => 'formularz', 'stage' => 'new', 'notes' => $in['msg'], 'next_at' => today(), 'next_note' => 'Odpowiedz na zapytanie ze strony']); }
     elseif ($in['ce']) $eid = consent_save($eid ? lead_full($eid) : null, $in);
+    if ($eid) { partner_migrate();
+        if ($isNew) db()->prepare("UPDATE leads SET chan = 'formularz', heard = ?, source = CASE WHEN ? = 'seo' THEN 'seo' ELSE source END WHERE id = ?")->execute(['Zapisane automatycznie: ' . $et, $ek, $eid]);
+        else db()->prepare("UPDATE leads SET notes = trim(coalesce(notes, '') || ?) WHERE id = ?")->execute(["\n" . date('d.m.Y') . ' ponowne zapytanie z formularza, źródło wejścia: ' . $et, $eid]); }
     if ($in['ce'] && $eid) { $l = lead_full($eid); if ($l && $l['seq'] === 0) lead_send($eid, 1); }
     if (function_exists('push_send')) push_send('Nowe zapytanie ze strony', ($in['name'] ?: $em) . ($kind ? ' · ' . $kind : ''), '/panel?a=lead&id=' . $eid, 'form-' . $eid);
     echo '{"ok":true}'; exit;

@@ -69,7 +69,7 @@ function Form() {
     const data = { imie: d.get('n'), email: em, telefon: d.get('t') || '–', usluga: kind, wiadomosc: text || '–', strona: location.host + location.pathname, zrodlo_ruchu: src, data: new Date().toLocaleString('pl-PL', { dateStyle: 'short', timeStyle: 'short' }) };
     const body = { typ: 'ocena', admin: true, zrodlo: 'creative-vision.pl' };
     for (const k in data) body[k] = escv(data[k]);
-    try { fetch('/panel/l.php?a=form', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: em, name: d.get('n'), phone: d.get('t'), site: url, kind: d.get('u') || '', msg: String(d.get('m') || ''), mk: !!d.get('mk'), page: location.pathname, hp: d.get('_honey') || '' }), keepalive: true }); } catch {}
+    try { fetch('/panel/l.php?a=form', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: em, name: d.get('n'), phone: d.get('t'), site: url, kind: d.get('u') || '', msg: String(d.get('m') || ''), mk: !!d.get('mk'), page: location.pathname, src, hp: d.get('_honey') || '' }), keepalive: true }); } catch {}
     const done = () => {
       try { window.cvLead && window.cvLead({ email: em, phone: d.get('t') }); } catch {}
       try { window.gtag && window.gtag('event', 'generate_lead', { form_name: 'home_wycena', usluga: kind }); } catch {}
