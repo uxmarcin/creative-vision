@@ -65,7 +65,7 @@ function work_days(string $from, int $n): string { $t = strtotime($from); while 
 /** Co zrobić teraz z leadem: [tytuł, opis, kod akcji]. Akcje: letter, wait, auto, reply, manual. */
 function lead_todo(array $l): array {
     $c = $l['consent']; $name = lead_name($l);
-    if (in_array($l['stage'], ['won', 'lost'], true)) return ['Zamknięty', 'Ten lead jest zamknięty.', 'none'];
+    if (in_array($l['stage'], ['won', 'work', 'lost'], true)) return ['Zamknięty', 'Ten lead jest zamknięty.', 'none'];
     if ($l['stage'] === 'nego') return ['Klient odpisał', 'Odpowiedz osobiście i zaproponuj krótką rozmowę. Automat jest zatrzymany.', 'reply'];
     if (!empty($c['revoked'])) return ['Klient wycofał zgodę', 'Nie wysyłamy już maili. Kontakt tylko, jeśli klient sam się odezwie.', 'none'];
     if (!empty($c['email'])) {

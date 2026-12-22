@@ -2,7 +2,7 @@
 // Szanse sprzedażowe: lejek, przetargi (BZP i TED) i skaner stron firmowych.
 declare(strict_types=1);
 
-const LEAD_STAGES = ['new' => 'Nowe', 'contact' => 'W kontakcie', 'offer' => 'Wycena wysłana', 'nego' => 'Odpowiedź', 'won' => 'Wygrane', 'lost' => 'Przegrane'];
+const LEAD_STAGES = ['new' => 'Nowe', 'contact' => 'W kontakcie', 'offer' => 'Wycena wysłana', 'nego' => 'Odpowiedź', 'won' => 'Wycena zaakceptowana', 'work' => 'Realizacja', 'lost' => 'Przegrane'];
 const LEAD_SOURCES = ['reczne' => 'Dodana ręcznie', 'mail' => 'Zapytanie mailowe', 'formularz' => 'Formularz na stronie', 'seo' => 'Google (SEO)', 'krs' => 'Nowa firma (KRS, archiwum)', 'list' => 'List z kodem QR', 'skaner' => 'Skaner stron', 'polecenie' => 'Polecenie', 'przetarg' => 'Przetarg (archiwum)', 'gielda' => 'Giełda zleceń (archiwum)', 'zapytanie' => 'Zapytanie ofertowe UE (archiwum)'];
 const TENDER_CATS = ['www' => 'Strony i portale', 'shop' => 'Sklepy', 'app' => 'Aplikacje i systemy', 'design' => 'Grafika i marketing', 'other' => 'Inne'];
 /** Rodzaj przetargu po tytule i kodach CPV. */
@@ -39,7 +39,7 @@ function leads_migrate(): void {
     if (setting('skaner_clean_1') === '') { db()->exec("DELETE FROM leads WHERE source = 'skaner'"); set_setting('skaner_clean_1', '1'); }
 }
 function lead_by_id(int $id): ?array { leads_migrate(); $s = db()->prepare('SELECT * FROM leads WHERE id = ?'); $s->execute([$id]); $r = $s->fetch(); if (!$r) return null; foreach (['name', 'company', 'email', 'phone', 'website', 'next_note', 'notes', 'source', 'stage'] as $k) $r[$k] = (string)($r[$k] ?? ''); $r['audit'] = json_decode((string)$r['audit'], true) ?: []; $r['src'] = json_decode((string)$r['src'], true) ?: []; return $r; }
-function lead_chip(string $st): string { $c = ['new' => 'draft', 'contact' => 'due', 'offer' => 'sent', 'nego' => 'today', 'won' => 'paid', 'lost' => 'cancelled'][$st] ?? 'due'; return '<span class="chip ' . $c . '">' . (LEAD_STAGES[$st] ?? $st) . '</span>'; }
+function lead_chip(string $st): string { $c = ['new' => 'draft', 'contact' => 'due', 'offer' => 'sent', 'nego' => 'today', 'won' => 'paid', 'work' => 'paid', 'lost' => 'cancelled'][$st] ?? 'due'; return '<span class="chip ' . $c . '">' . (LEAD_STAGES[$st] ?? $st) . '</span>'; }
 function lead_save(array $f, ?int $id = null): int {
     leads_migrate(); $f['updated'] = now();
     foreach (['audit', 'src'] as $k) if (isset($f[$k]) && is_array($f[$k])) $f[$k] = json_encode($f[$k], JSON_UNESCAPED_UNICODE);
@@ -223,7 +223,7 @@ function run_lead_reminders(): int {
     leads_migrate();
     if (setting('lead_push_at') === today()) return 0;
     set_setting('lead_push_at', today());
-    $s = db()->prepare("SELECT * FROM leads WHERE next_at IS NOT NULL AND next_at <= ? AND stage NOT IN ('won', 'lost') ORDER BY next_at"); $s->execute([today()]);
+    $s = db()->prepare("SELECT * FROM leads WHERE next_at IS NOT NULL AND next_at <= ? AND stage NOT IN ('won', 'work', 'lost') ORDER BY next_at"); $s->execute([today()]);
     $rows = $s->fetchAll(); if (!$rows || !function_exists('push_send')) return 0;
     $first = $rows[0];
     push_send(count($rows) === 1 ? 'Dziś: ' . ($first['company'] ?: $first['name']) : 'Dziś ' . count($rows) . ' follow-upy w ofertach', (string)($first['next_note'] ?: 'Zaplanowany kontakt') . (count($rows) > 1 ? ' i więcej' : ''), '/panel?a=lead&id=' . $first['id'], 'leads');
@@ -415,13 +415,13 @@ function leads_post(string $a): never {
 function lead_seo_state(array $l): array {
     $paid = partner_paid_at($l);
     if ($l['stage'] === 'lost') return ['lost', 'Bez prowizji'];
-    if ($l['stage'] !== 'won') return ['open', 'Prowizja po zapłacie klienta'];
+    if (!in_array($l['stage'], ['won', 'work'], true)) return ['open', 'Prowizja po zapłacie klienta'];
     if (!$paid) return ['wait', 'Czeka na zapłatę klienta'];
     if ((int)$l['value'] < PARTNER_MIN) return ['low', 'Poniżej ' . money(PARTNER_MIN, false) . ' zł, bez prowizji'];
     return ['due', 'Prowizja ' . money(PARTNER_FEE, false) . ' zł brutto'];
 }
 
-const KRS_KEEP = "quote_id IS NOT NULL OR stage IN ('offer','nego','won') OR (consent IS NOT NULL AND consent != '' AND consent != '[]')";
+const KRS_KEEP = "quote_id IS NOT NULL OR stage IN ('offer','nego','won','work') OR (consent IS NOT NULL AND consent != '' AND consent != '[]')";
 /** [do usunięcia, zostają]: leady z KRS, które nie odpowiedziały, i te, które odpowiedziały albo mają wycenę. */
 function krs_counts(): array {
     outreach_migrate(); $all = (int)db()->query("SELECT COUNT(*) FROM leads WHERE source = 'krs'")->fetchColumn();
@@ -442,16 +442,16 @@ function view_leads(): never {
     if ($tab === 'pipe') {
         $st = (string)($_GET['s'] ?? 'open');
         $all = db()->query('SELECT * FROM leads ORDER BY CASE WHEN next_at IS NULL THEN 1 ELSE 0 END, next_at, updated DESC')->fetchAll();
-        $open = array_filter($all, fn($l) => !in_array($l['stage'], ['won', 'lost'], true));
+        $open = array_filter($all, fn($l) => !in_array($l['stage'], ['won', 'work', 'lost'], true));
         $val = array_sum(array_map(fn($l) => (int)$l['value'], $open));
         $due = array_filter($open, fn($l) => $l['next_at'] && $l['next_at'] <= today());
-        $wonM = array_filter($all, fn($l) => $l['stage'] === 'won' && substr((string)$l['updated'], 0, 7) === date('Y-m'));
+        $wonM = array_filter($all, fn($l) => in_array($l['stage'], ['won', 'work'], true) && substr((string)$l['updated'], 0, 7) === date('Y-m'));
         partner_migrate(); $pn = trim((string)db()->query('SELECT name FROM partners ORDER BY id LIMIT 1')->fetchColumn()); $pn = $pn !== '' ? explode(' ', $pn)[0] : 'partner SEO';
         $seo = array_filter($all, fn($l) => $l['source'] === 'seo'); $seoSt = []; foreach ($seo as $l) $seoSt[$l['id']] = lead_seo_state($l);
         $seoDue = count(array_filter($seoSt, fn($x) => $x[0] === 'due')); $seoWait = count(array_filter($seoSt, fn($x) => $x[0] === 'wait'));
         $body .= '<section class="kpis"><div class="kpi dark"><span class="t">Otwarte projekty</span><span class="v">' . money($val) . '</span><span class="s">' . count($open) . ' ' . plural(count($open), 'projekt', 'projekty', 'projektów') . ' w toku, wartość netto</span></div><div class="kpis-r">'
             . '<div class="kpi"><span class="t">Na dziś</span><span class="v' . ($due ? ' red' : '') . '">' . count($due) . '</span><span class="s">' . plural(count($due), 'follow-up', 'follow-upy', 'follow-upów') . ' do zrobienia</span>' . ($due ? '<a class="kpi-a" href="' . P . '?a=leads' . (($_GET['f'] ?? '') === 'due' ? '' : '&f=due#due') . '">' . (($_GET['f'] ?? '') === 'due' ? 'Ukryj' : 'Zobacz') . ' ' . icon('arrow') . '</a>' : '') . '</div>'
-            . '<div class="kpi"><span class="t">Wygrane w tym miesiącu</span><span class="v">' . count($wonM) . '</span><span class="s">' . money(array_sum(array_map(fn($l) => (int)$l['value'], $wonM))) . '</span></div>'
+            . '<div class="kpi"><span class="t">Zaakceptowane w tym miesiącu</span><span class="v">' . count($wonM) . '</span><span class="s">' . money(array_sum(array_map(fn($l) => (int)$l['value'], $wonM))) . '</span></div>'
             . '<div class="kpi"><span class="t">Z Google (' . e($pn) . ')</span><span class="v">' . count($seo) . '</span><span class="s">' . ($seoDue ? 'prowizja ' . money($seoDue * PARTNER_FEE, false) . ' zł brutto' : 'bez prowizji do zapłaty') . ($seoWait ? ', ' . $seoWait . ' czeka na zapłatę klienta' : '') . '</span></div></div></section>';
         if (($_GET['f'] ?? '') === 'due') {
             $rows = '';
@@ -468,8 +468,8 @@ function view_leads(): never {
         $opts = fn($cur) => implode('', array_map(fn($k, $x) => '<option value="' . $k . '"' . ($k === $cur ? ' selected' : '') . '>' . $x . '</option>', array_keys(LEAD_STAGES), LEAD_STAGES));
         foreach ($all as $l) {
             $st = isset(LEAD_STAGES[$l['stage']]) ? $l['stage'] : 'new';
-            if (in_array($st, ['won', 'lost'], true) && substr((string)$l['updated'], 0, 10) < date('Y-m-d', strtotime('-90 days'))) continue;
-            $url = P . '?a=lead&id=' . $l['id']; $late = $l['next_at'] && $l['next_at'] <= today() && !in_array($st, ['won', 'lost'], true);
+            if (in_array($st, ['won', 'work', 'lost'], true) && substr((string)$l['updated'], 0, 10) < date('Y-m-d', strtotime('-90 days'))) continue;
+            $url = P . '?a=lead&id=' . $l['id']; $late = $l['next_at'] && $l['next_at'] <= today() && !in_array($st, ['won', 'work', 'lost'], true);
             $by[$st] .= '<article class="kcard" data-id="' . $l['id'] . '" data-href="' . $url . '"><div class="kc-h"><span class="kc-src">' . e(LEAD_SOURCES[$l['source']] ?? $l['source']) . '</span>' . ($l['score'] !== null ? '<span class="sc' . ($l['score'] >= 50 ? ' hi' : '') . '">' . (int)$l['score'] . '</span>' : '') . '</div>'
                 . '<a class="kc-t" href="' . $url . '">' . e($l['company'] ?: ($l['name'] ?: $l['website'])) . '</a>'
                 . (($l['company'] && $l['name']) ? '<span class="kc-b">' . e($l['name']) . '</span>' : '')
@@ -482,9 +482,9 @@ function view_leads(): never {
                 . '<label class="kc-mv"><span class="sr">Przenieś do</span><select data-move>' . $opts($st) . '</select></label></div></article>';
             $cnt[$st]++; $sum[$st] += (int)$l['value']; if (isset($seoSt[$l['id']])) $seoN[$st] = ($seoN[$st] ?? 0) + 1;
         }
-        $hint = ['new' => 'Zapytania z Google, formularza i poleceń.', 'contact' => 'Rozmawiamy, pytamy skąd klient o nas wie.', 'offer' => 'Wycena u klienta.', 'nego' => 'Klient odpisał, ustalamy szczegóły.', 'won' => 'Umowa. Po zapłacie klienta prowizja dla: ' . e($pn) . '.', 'lost' => 'Bez umowy, bez prowizji.'];
+        $hint = ['new' => 'Zapytania z Google, formularza i poleceń.', 'contact' => 'Rozmawiamy, pytamy skąd klient o nas wie.', 'offer' => 'Wycena u klienta.', 'nego' => 'Klient odpisał, ustalamy szczegóły.', 'won' => 'Klient się zgodził. Zbieramy materiały i ruszamy.', 'work' => 'Projektujemy i wdrażamy. Po zapłacie klienta prowizja dla: ' . e($pn) . '.', 'lost' => 'Bez umowy, bez prowizji.'];
         $board = '';
-        $sic = ['new' => 'inbox', 'contact' => 'chat', 'offer' => 'send', 'nego' => 'reply', 'won' => 'trophy', 'lost' => 'x'];
+        $sic = ['new' => 'inbox', 'contact' => 'chat', 'offer' => 'send', 'nego' => 'reply', 'won' => 'check', 'work' => 'trophy', 'lost' => 'x'];
         foreach (LEAD_STAGES as $k => $lbl) $board .= '<section class="kcol" data-st="' . $k . '"><header><b>' . icon($sic[$k]) . $lbl . '</b><span class="kc-n">' . $cnt[$k] . '</span></header><p class="kc-hint">' . ($sum[$k] ? money($sum[$k]) . ' netto' : $hint[$k]) . (!empty($seoN[$k]) ? ' · ' . $seoN[$k] . ' z Google' : '') . '</p><div class="kc-list">' . ($by[$k] ?: '<a class="kc-add" href="' . P . '?a=lead_new&stage=' . $k . '">' . icon('plus') . '<span>Dodaj</span></a>') . '</div></section>';
         $body .= '<section class="card"><nav class="tabs">' . $tabs . '</nav><div class="pad" style="padding-top:14px;padding-bottom:14px"><span class="mut" style="font-size:14px">Przeciągnij kartę do innej kolumny (na telefonie przytrzymaj kartę albo wybierz etap z listy na karcie).</span></div></section>'
             . ($all ? '<div class="kboard" id="kboard" data-move-url="lead_move">' . $board . '</div>' : '<section class="card"><div class="empty">Pusto. Dodaj pierwszy projekt i zaznacz źródło „Google (SEO)”, jeśli klient znalazł nas w wyszukiwarce.</div></section>');

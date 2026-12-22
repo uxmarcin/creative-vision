@@ -19,7 +19,7 @@ function view_home(): never {
         if (in_array((string)($i['ksef_state'] ?? ''), ['rejected', 'error'], true) && empty($i['ksef'])) $ksefBad[] = $i;
         if ($st === 'paid') { if (substr((string)$i['paid_at'], 0, 7) === $ym) $paidM += $pln ? (int)$i['gross'] : (int)to_pln((int)$i['gross'], (string)$i['currency']); if (!$lastPaid || (string)$i['paid_at'] > (string)$lastPaid['paid_at']) $lastPaid = $i; }
     }
-    $leads = db()->query("SELECT * FROM leads WHERE stage NOT IN ('won', 'lost') ORDER BY next_at IS NULL, next_at")->fetchAll();
+    $leads = db()->query("SELECT * FROM leads WHERE stage NOT IN ('won', 'work', 'lost') ORDER BY next_at IS NULL, next_at")->fetchAll();
     $pipe = array_sum(array_map(fn($l) => (int)$l['value'], $leads));
     $due = array_values(array_filter($leads, fn($l) => $l['next_at'] && $l['next_at'] <= $today));
     $replied = array_values(array_filter($leads, fn($l) => $l['stage'] === 'nego'));
