@@ -1,0 +1,539 @@
+<!DOCTYPE html><html lang="pl" class="d ds fig"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Design system</title><style>
+/* Creative Vision 2027 · „Mapa uwagi” · tokeny i komponenty
+   d = komputer 1440, m = telefon 390 (klasa na <html>, bez media queries, żeby import do Figmy był przewidywalny) */
+:root{
+  --k:#0B0B0B; --k2:#141416; --k3:#1E1E22; --k4:#2B2B31;
+  --w:#FFFFFF;
+  --on-k:#FFFFFF; --on-k2:rgba(255,255,255,.72); --on-k3:rgba(255,255,255,.54); --ln-k:rgba(255,255,255,.14);
+  --ink:#0B0B0B; --ink2:#484754; --ink3:#6B6A78; --ln:rgba(11,11,11,.13);
+  /* skala ciepła = gradient marki */
+  --h1:#E9685F; --h2:#E03F3B; --h3:#AC2069; --h4:#88409F; --h5:#3E63EF; --h6:#51BAD4;
+  --heat:linear-gradient(90deg,#E9685F 0%,#E03F3B 20%,#AC2069 40%,#88409F 60%,#3E63EF 80%,#51BAD4 100%);
+  --heat-r:linear-gradient(90deg,#51BAD4 0%,#3E63EF 20%,#88409F 40%,#AC2069 60%,#E03F3B 80%,#E9685F 100%);
+  /* temperatura sekcji: od chłodnej (góra strony) do ciepłej (dół) */
+  --t-ice:#EDF5F9; --t-blue:#EEF1FC; --t-lilac:#F4EFF8; --t-blush:#FAEFF3; --t-peach:#FCF0EE;
+  --fd:'Jost',system-ui,sans-serif; --ft:'Jost',system-ui,sans-serif;
+  --ease:cubic-bezier(.2,.7,.2,1);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:var(--k)}
+body{font-family:var(--ft);font-size:18px;line-height:28px;color:var(--ink);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+html.d body{width:1440px}
+html.m body{width:390px;font-size:17px;line-height:26px}
+img{display:block}
+a{color:inherit;text-decoration:none}
+ul,ol{list-style:none}
+.w{width:1240px;margin-left:auto;margin-right:auto;position:relative}
+html.m .w{width:342px}
+html.m .d-only{display:none}
+html.d .m-only{display:none}
+
+/* ---------- typografia ---------- */
+.h1{font-family:var(--fd);font-weight:400;font-size:84px;line-height:86px;letter-spacing:-0.035em}
+.h2{font-family:var(--fd);font-weight:400;font-size:58px;line-height:62px;letter-spacing:-0.03em}
+.h3{font-family:var(--fd);font-weight:500;font-size:28px;line-height:34px;letter-spacing:-0.015em}
+.h4{font-family:var(--fd);font-weight:500;font-size:21px;line-height:28px;letter-spacing:-0.01em}
+.lead{font-size:21px;line-height:32px;letter-spacing:-0.005em}
+.small{font-size:16px;line-height:24px}
+.tiny{font-size:14px;line-height:20px}
+html.m .h1{font-size:45px;line-height:46px;letter-spacing:-0.03em}
+html.m .h2{font-size:35px;line-height:38px;letter-spacing:-0.025em}
+html.m .h3{font-size:23px;line-height:28px}
+html.m .h4{font-size:19px;line-height:26px}
+html.m .lead{font-size:18px;line-height:28px}
+
+/* ---------- sekcje ---------- */
+.sec{position:relative;padding:136px 0;overflow:hidden}
+html.m .sec{padding:76px 0}
+.sec-k{background:var(--k);color:var(--on-k)}
+.sec-ice{background:var(--t-ice)}.sec-blue{background:var(--t-blue)}.sec-lilac{background:var(--t-lilac)}.sec-blush{background:var(--t-blush)}.sec-peach{background:var(--t-peach)}
+.muted{color:var(--ink2)}.sec-k .muted{color:var(--on-k2)}
+.head{display:flex;justify-content:space-between;align-items:flex-end;gap:60px}
+.head .h2{width:780px}
+.head-s{width:380px;padding-bottom:6px;color:var(--ink2)}
+.sec-k .head-s{color:var(--on-k2)}
+html.m .head{flex-direction:column;align-items:flex-start;gap:18px}
+html.m .head .h2,html.m .head-s{width:342px}
+
+/* ---------- ciepło ---------- */
+.heat{position:absolute;border-radius:50%;pointer-events:none;
+  background:radial-gradient(circle,rgba(233,104,95,.95) 0%,rgba(224,63,59,.82) 16%,rgba(172,32,105,.66) 34%,rgba(136,64,159,.48) 50%,rgba(62,99,239,.34) 66%,rgba(81,186,212,.15) 82%,rgba(81,186,212,0) 100%);
+  filter:blur(26px)}
+.heat.cool{background:radial-gradient(circle,rgba(62,99,239,.7) 0%,rgba(81,186,212,.34) 45%,rgba(81,186,212,0) 100%)}
+.heat.spot{background:radial-gradient(circle,rgba(233,104,95,.9) 0%,rgba(224,63,59,.7) 22%,rgba(172,32,105,.45) 46%,rgba(62,99,239,.22) 70%,rgba(81,186,212,0) 100%);filter:blur(10px)}
+.heat-line{height:2px;background:var(--heat);border-radius:2px}
+
+/* ---------- przyciski ---------- */
+.btn{display:inline-flex;padding:2px;border-radius:999px;background:transparent;cursor:pointer;position:relative;transition:background .18s var(--ease),box-shadow .24s var(--ease),transform .12s}
+.btn>span{display:inline-flex;align-items:center;justify-content:center;gap:10px;height:54px;padding:0 26px;border-radius:999px;font-family:var(--ft);font-size:17px;line-height:24px;font-weight:500;white-space:nowrap;transition:background .18s,color .18s}
+.btn .ic{flex:none;transition:transform .24s var(--ease)}
+.btn-w>span{background:#fff;color:var(--k)}
+.btn-k>span{background:var(--k);color:#fff}
+.btn-gk{background:rgba(255,255,255,.28)}
+.btn-gk>span{background:var(--k);color:#fff}
+.btn-gl{background:rgba(11,11,11,.24)}
+.btn-gl>span{background:#fff;color:var(--ink)}
+.btn-s>span{height:42px;padding:0 20px;font-size:16px}
+.btn-full{display:flex}.btn-full>span{flex:1}
+/* hover: przycisk „nagrzewa się”, czyli dostaje obwódkę w skali ciepła i poświatę */
+.btn:hover,.btn.is-hover{background:var(--heat)}
+.btn-w:hover,.btn-w.is-hover{box-shadow:0 10px 36px rgba(224,63,59,.42),0 2px 10px rgba(62,99,239,.3)}
+.btn-k:hover,.btn-k.is-hover{box-shadow:0 10px 30px rgba(172,32,105,.26),0 2px 10px rgba(62,99,239,.2)}
+.btn:hover .ic,.btn.is-hover .ic{transform:translateX(4px)}
+.btn-gk:hover>span,.btn-gk.is-hover>span{background:#18181B}
+.btn:active{transform:scale(.975)}
+.btn.is-press{background:var(--heat)}
+.btn-w.is-press>span{background:#E9E9EE}
+.btn-k.is-press>span{background:#2A2A30}
+.btn-gk.is-press>span{background:#222226}
+.btn-gl.is-press>span{background:#F1F0F5}
+.btn:focus-visible{outline:2px solid #6E8BFF;outline-offset:3px}
+.btn.is-focus{background:#6E8BFF;box-shadow:0 0 0 4px rgba(110,139,255,.35)}
+.btn-k.is-focus,.btn-gl.is-focus{background:#3E63EF;box-shadow:0 0 0 4px rgba(62,99,239,.28)}
+.btn.is-off{background:transparent;box-shadow:none;cursor:not-allowed}
+.btn-w.is-off>span{background:rgba(255,255,255,.2);color:rgba(255,255,255,.5)}
+.btn-k.is-off>span{background:rgba(11,11,11,.12);color:rgba(11,11,11,.42)}
+.btn-gk.is-off{background:rgba(255,255,255,.14)}
+.btn-gk.is-off>span{color:rgba(255,255,255,.4)}
+.btn-gl.is-off{background:rgba(11,11,11,.1)}
+.btn-gl.is-off>span{color:rgba(11,11,11,.38)}
+
+/* link tekstowy z podkreśleniem, które się nagrzewa */
+.lnk{display:inline-flex;align-items:center;gap:8px;font-weight:500;font-size:17px;line-height:24px;padding-bottom:5px;border-bottom:1px solid currentColor;cursor:pointer;position:relative}
+.lnk .ic{transition:transform .24s var(--ease)}
+.lnk::after{content:"";position:absolute;left:0;right:0;bottom:-2px;height:2px;background:var(--heat);transform:scaleX(0);transform-origin:left;transition:transform .28s var(--ease)}
+.lnk:hover::after,.lnk.is-hover::after{transform:none}
+.lnk:hover .ic,.lnk.is-hover .ic{transform:translate(3px,-3px)}
+.lnk.is-hover{border-bottom-color:transparent}
+.lnk.is-focus{box-shadow:0 0 0 2px #3E63EF;border-radius:4px;border-bottom-color:transparent;padding:4px 8px;margin:-4px -8px}
+.sec-k .lnk.is-focus,.b-k .lnk.is-focus{box-shadow:0 0 0 2px #6E8BFF}
+
+/* ---------- notatka UX: strona komentuje własne decyzje ---------- */
+.uxn{display:flex;gap:12px;align-items:flex-start;width:270px}
+.uxn i{width:12px;height:12px;border-radius:50%;background:var(--heat);margin-top:5px;flex:none;box-shadow:0 0 0 4px rgba(224,63,59,.16)}
+.uxn b{display:block;font-weight:500;font-size:14px;line-height:20px;color:var(--ink)}
+.uxn span{display:block;font-size:14px;line-height:20px;color:var(--ink2)}
+.sec-k .uxn b{color:#fff}.sec-k .uxn span{color:var(--on-k2)}
+html.m .uxn{width:342px}
+
+/* ---------- ekrany ---------- */
+.phone{position:absolute;border-radius:38px;overflow:hidden;background:#111;box-shadow:0 0 0 1px rgba(255,255,255,.16),0 50px 120px rgba(0,0,0,.7)}
+.phone img{width:100%;height:auto}
+.sheet{border-radius:14px;overflow:hidden;background:#fff;box-shadow:0 0 0 1px rgba(11,11,11,.08),0 30px 80px rgba(20,24,60,.16)}
+.sheet img{width:100%;height:auto}
+
+/* ---------- nawigacja ---------- */
+.nav{display:flex;align-items:center;justify-content:space-between;height:96px;z-index:5}
+.nav .logo{height:34px;width:auto;display:block;color:#fff}
+.nav-l{display:flex;align-items:center;gap:36px}
+.nav-a{font-size:16px;line-height:24px;color:var(--on-k2);padding:8px 0;position:relative;transition:color .16s}
+.nav-a::after{content:"";position:absolute;left:0;right:0;bottom:2px;height:2px;border-radius:2px;background:var(--heat);opacity:0;transform:scaleX(.2);transform-origin:left;transition:opacity .16s,transform .24s var(--ease)}
+.nav-a:hover,.nav-a.is-hover,.nav-a.is-on{color:#fff}
+.nav-a:hover::after,.nav-a.is-hover::after{opacity:1;transform:none}
+.nav-a.is-on::after{opacity:1;transform:none;background:#fff}
+.nav-a.is-focus{box-shadow:0 0 0 2px #6E8BFF;border-radius:6px;color:#fff;padding:8px 10px;margin:0 -10px}
+.nav-r{display:flex;align-items:center;gap:24px}
+.nav-tel{display:inline-flex;align-items:center;gap:8px;font-size:16px;line-height:24px;color:#fff;font-weight:500}
+.nav-burger{display:none}
+html.m .nav{height:72px}
+html.m .nav .logo{height:26px}
+html.m .nav-l,html.m .nav-tel,html.m .nav-r .btn{display:none}
+html.m .nav-burger{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:999px;border:1px solid var(--ln-k);color:#fff}
+
+/* ---------- hero ---------- */
+.hero{position:relative;overflow:hidden}
+.hero-g{display:flex;justify-content:space-between;align-items:flex-start;padding-top:40px}
+.hero-t{width:680px;padding-top:36px}
+.hero-t .lead{margin-top:30px;width:590px;color:var(--on-k2)}
+.cta-row{display:flex;align-items:center;gap:12px;margin-top:38px}
+.hero-micro{margin-top:22px;font-size:15px;line-height:22px;color:var(--on-k3)}
+.hero-a{position:relative;width:540px;height:650px;flex:none}
+.hero-a .phone{left:224px;top:0;width:316px;height:600px}
+.pin{position:absolute;width:26px;height:26px;border-radius:50%;background:#fff;color:var(--k);font-size:14px;line-height:26px;font-weight:500;text-align:center;box-shadow:0 0 0 5px rgba(255,255,255,.2),0 6px 18px rgba(0,0,0,.45);z-index:3}
+.note{position:absolute;z-index:4;background:#fff;color:var(--ink);border-radius:14px;padding:12px 14px 13px;box-shadow:0 18px 50px rgba(0,0,0,.5);width:196px}
+.note b{display:block;font-weight:500;font-size:16px;line-height:22px}
+.note span{display:block;font-size:14px;line-height:19px;color:var(--ink2);margin-top:2px}
+.wire{position:absolute;height:1px;background:rgba(255,255,255,.55);z-index:2}
+.hero-cap{position:absolute;left:0;width:520px;top:618px;font-size:14px;line-height:20px;color:var(--on-k3)}
+.clients{display:flex;align-items:center;gap:40px;margin-top:56px;padding:26px 0 30px;border-top:1px solid var(--ln-k)}
+.clients p{font-size:15px;line-height:22px;color:var(--on-k3);flex:none;width:150px}
+.clients ul{display:flex;align-items:center;justify-content:space-between;flex:1}
+.clients li{font-family:var(--fd);font-size:19px;line-height:26px;font-weight:500;letter-spacing:-0.01em;color:rgba(255,255,255,.8)}
+html.m .hero-g{flex-direction:column;padding-top:16px}
+html.m .hero-t{width:342px;padding-top:14px}
+html.m .hero-t .lead{width:342px;margin-top:20px}
+html.m .cta-row{flex-direction:column;align-items:stretch;gap:10px;margin-top:28px}
+html.m .cta-row .btn{display:flex}html.m .cta-row .btn>span{flex:1}
+html.m .hero-micro{margin-top:18px}
+html.m .hero-a{width:342px;height:auto;margin-top:44px;display:flex;flex-direction:column}
+html.m .hero-a .phone{position:relative;left:auto;top:auto;width:266px;height:504px;border-radius:32px;align-self:center}
+html.m .hero-a .note,html.m .hero-a .wire{display:none}
+html.m .hero-cap{position:static;width:342px;margin-top:22px}
+.hero-keys{display:none}
+html.m .hero-keys{display:flex;flex-direction:column;gap:14px;margin-top:26px}
+html.m .hero-keys li{display:flex;gap:12px;align-items:flex-start}
+html.m .hero-keys .pin{position:static;flex:none;box-shadow:none;margin-top:1px}
+html.m .hero-keys b{display:block;font-weight:500;font-size:17px;line-height:24px;color:#fff}
+html.m .hero-keys div span{display:block;font-size:15px;line-height:22px;color:var(--on-k2)}
+html.m .clients{flex-direction:column;align-items:flex-start;gap:12px;margin-top:40px;padding:22px 0 30px}
+html.m .clients p{width:auto}
+html.m .clients ul{flex-wrap:wrap;justify-content:flex-start;gap:8px 20px}
+html.m .clients li{font-size:17px;line-height:24px}
+
+/* ---------- audyt ---------- */
+.a-body{display:flex;justify-content:space-between;align-items:flex-start;margin-top:76px}
+.a-shot{position:relative;width:760px;height:640px;flex:none}
+.a-shot .sheet{position:absolute;left:0;top:0;width:560px}
+.a-shot .phone{left:500px;top:112px;width:248px;height:518px;border-radius:32px;background:#fff;box-shadow:0 0 0 1px rgba(11,11,11,.1),0 40px 90px rgba(20,24,60,.28)}
+.mk{position:absolute;display:flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:50%;background:var(--heat);z-index:3;box-shadow:0 8px 22px rgba(172,32,105,.35)}
+.mk b{display:flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:50%;background:#fff;color:var(--ink);font-size:15px;line-height:20px;font-weight:500}
+.a-list{width:400px;padding-top:6px}
+.a-item{display:flex;gap:18px;padding:26px 0;border-top:1px solid var(--ln)}
+.a-item:last-of-type{border-bottom:1px solid var(--ln)}
+.a-item .mk{position:static;flex:none;box-shadow:none;margin-top:2px}
+.a-was{font-size:16px;line-height:24px;color:var(--ink2)}
+.a-is{font-size:19px;line-height:27px;font-weight:500;margin-top:6px;letter-spacing:-0.005em}
+.a-list .lnk{margin-top:32px}
+.a-offer{display:flex;justify-content:space-between;align-items:center;gap:48px;margin-top:96px;padding:46px 52px;border-radius:32px;background:var(--k);color:#fff;position:relative;overflow:hidden}
+.a-offer .h3{width:560px;font-size:34px;line-height:40px;font-weight:400;letter-spacing:-0.02em}
+.a-offer p{width:560px;margin-top:12px;color:var(--on-k2)}
+.a-offer-r{display:flex;flex-direction:column;align-items:flex-start;gap:16px;width:420px;position:relative}
+.a-offer .a-offer-r .tiny{color:var(--on-k3);width:auto;margin-top:0}
+html.m .a-body{flex-direction:column;margin-top:44px}
+html.m .a-shot{width:342px;height:470px}
+html.m .a-shot .sheet{width:270px}
+html.m .a-shot .phone{left:176px;top:118px;width:166px;height:347px;border-radius:22px}
+html.m .mk{width:28px;height:28px}html.m .mk b{width:23px;height:23px;font-size:13px}
+html.m .a-list{width:342px;padding-top:28px}
+html.m .a-item{padding:22px 0;gap:14px}
+html.m .a-is{font-size:18px;line-height:26px}
+html.m .a-offer{flex-direction:column;align-items:flex-start;gap:26px;margin-top:56px;padding:32px 24px;border-radius:24px}
+html.m .a-offer .h3{width:294px;font-size:27px;line-height:32px}
+html.m .a-offer p,html.m .a-offer-r{width:294px}
+
+/* ---------- usługi ---------- */
+.rows{margin-top:64px;border-top:1px solid var(--ln)}
+.row{display:flex;align-items:center;gap:40px;padding:32px 28px;margin:0 -28px;border-radius:22px;position:relative;transition:background .2s var(--ease),color .2s}
+.row-ln{position:absolute;left:28px;right:28px;bottom:0;height:1px;background:var(--ln);transition:opacity .2s}
+.row-n{width:280px;flex:none}
+.row-d{flex:1;color:var(--ink2);transition:color .2s}
+.row-p{width:230px;flex:none;text-align:right;font-weight:500;font-size:19px;line-height:28px}
+.row-go{width:48px;height:48px;flex:none;border-radius:50%;display:flex;align-items:center;justify-content:center;border:1px solid var(--ln);transition:background .2s,color .2s,transform .28s var(--ease),border-color .2s}
+.row:hover,.row.is-hover{background:var(--k);color:#fff}
+.row:hover .row-ln,.row.is-hover .row-ln,.row.is-press .row-ln{opacity:0}
+.row:hover .row-d,.row.is-hover .row-d{color:var(--on-k2)}
+.row:hover .row-go,.row.is-hover .row-go{background:#fff;color:var(--k);border-color:#fff}
+.row:hover .row-go{transform:rotate(45deg)}
+.row.is-hover .row-heat,.row:hover .row-heat{opacity:1}
+.row-heat{position:absolute;left:28px;right:28px;bottom:0;height:2px;border-radius:2px;background:var(--heat);opacity:0;transition:opacity .2s}
+.row.is-focus{box-shadow:0 0 0 2px #3E63EF}
+.row.is-focus .row-ln{opacity:0}
+.row.is-press{background:#1E1E22;color:#fff}
+.row:active{transform:scale(.995)}
+.row.is-press .row-d{color:var(--on-k2)}
+.row.is-press .row-go{background:#fff;color:var(--k);border-color:#fff}
+.s-foot{display:flex;justify-content:space-between;align-items:flex-start;margin-top:36px}
+.s-foot p{width:560px;color:var(--ink2);font-size:16px;line-height:24px}
+html.m .rows{margin-top:36px}
+html.m .row{flex-wrap:wrap;gap:8px 12px;padding:22px 0;margin:0;border-radius:0}
+html.m .row-ln,html.m .row-heat{left:0;right:0}
+html.m .row-n{width:278px}
+html.m .row-go{width:40px;height:40px;order:2}
+html.m .row-d{flex:none;width:342px;order:3;font-size:16px;line-height:24px}
+html.m .row-p{width:342px;text-align:left;order:4;font-size:17px;margin-top:4px}
+html.m .s-foot{flex-direction:column;gap:22px;margin-top:26px}
+html.m .s-foot p{width:342px}
+
+/* ---------- realizacje ---------- */
+.strip{position:relative;display:flex;gap:22px;margin-top:72px;margin-left:-178px;width:1900px}
+.strip .ph{width:214px;height:428px;flex:none;border-radius:28px;overflow:hidden;background:#111;box-shadow:0 0 0 1px rgba(255,255,255,.14)}
+.strip .ph img{width:100%;height:auto}
+.strip .ph:nth-child(even){margin-top:44px}
+.cases{display:flex;flex-wrap:wrap;gap:56px 40px;margin-top:112px}
+.case{display:flex;flex-direction:column;gap:22px}
+.case-w{width:780px}.case-n{width:420px}
+.stage{position:relative;height:470px;border-radius:28px;overflow:hidden;background:var(--k2)}
+.stage .sheet{position:absolute;left:56px;top:56px;width:668px;box-shadow:0 0 0 1px rgba(255,255,255,.1),0 30px 80px rgba(0,0,0,.5);transition:transform .5s var(--ease)}
+.stage .ph{position:absolute;left:103px;top:52px;width:214px;height:428px;border-radius:28px;overflow:hidden;box-shadow:0 0 0 1px rgba(255,255,255,.14),0 30px 80px rgba(0,0,0,.5);transition:transform .5s var(--ease)}
+.stage .ph img{width:100%;height:auto}
+.stage .heat{opacity:.2;transition:opacity .4s}
+.stage-line{position:absolute;left:0;right:0;bottom:0;height:3px;background:var(--heat);opacity:0;transition:opacity .2s}
+.case-t{display:flex;justify-content:space-between;align-items:flex-start;gap:24px}
+.case-t .h3{color:#fff}
+.case-k{font-size:16px;line-height:24px;color:var(--on-k3);margin-top:2px}
+.case-d{font-size:18px;line-height:27px;color:var(--on-k2);margin-top:10px}
+.case-go{width:48px;height:48px;flex:none;border-radius:50%;display:flex;align-items:center;justify-content:center;border:1px solid var(--ln-k);color:#fff;transition:background .2s,color .2s,transform .28s var(--ease)}
+.case:hover .stage .sheet,.case:hover .stage .ph{transform:translateY(-10px)}
+.case.is-hover .stage .sheet{top:46px}
+.case.is-hover .stage .ph{top:42px}
+.case:hover .stage .heat,.case.is-hover .stage .heat{opacity:.75}
+.case:hover .stage-line,.case.is-hover .stage-line{opacity:1}
+.case:hover .case-go,.case.is-hover .case-go{background:#fff;color:var(--k);border-color:#fff}
+.case:hover .case-go{transform:rotate(45deg)}
+.case.is-focus .stage{box-shadow:0 0 0 3px #0B0B0B,0 0 0 5px #6E8BFF}
+.cases-foot{display:flex;justify-content:center;margin-top:72px}
+html.m .strip{margin-top:40px;margin-left:-70px;width:900px;gap:14px}
+html.m .strip .ph{width:150px;height:300px;border-radius:20px}
+html.m .strip .ph:nth-child(even){margin-top:28px}
+html.m .cases{gap:44px;margin-top:64px}
+html.m .case-w,html.m .case-n{width:342px}
+html.m .stage{height:260px;border-radius:22px}
+html.m .stage .sheet{left:22px;top:26px;width:298px;border-radius:8px}
+html.m .stage .ph{left:98px;top:26px;width:146px;height:292px;border-radius:20px}
+html.m .case-d{font-size:17px;line-height:26px}
+html.m .cases-foot{margin-top:48px}
+
+/* ---------- proces ---------- */
+.steps{display:flex;gap:40px;margin-top:84px;position:relative}
+.steps-line{position:absolute;left:0;right:0;top:17px;height:2px;background:var(--heat-r);border-radius:2px}
+.step{width:280px;position:relative}
+.step-n{display:flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:50%;background:var(--t-blush);border:2px solid var(--ink);font-size:16px;line-height:20px;font-weight:500;position:relative}
+.step .h4{margin-top:26px;font-size:23px;line-height:30px}
+.step p{margin-top:10px;color:var(--ink2)}
+.facts{display:flex;margin-top:96px;border-radius:32px;background:#fff;overflow:hidden}
+.fact{flex:1;padding:44px 44px 46px;border-left:1px solid rgba(11,11,11,.09)}
+.fact:first-child{border-left:0}
+.fact .fact-n{font-family:var(--fd);font-weight:300;font-size:76px;line-height:76px;letter-spacing:-0.04em;white-space:nowrap;color:var(--ink);margin-top:0}
+.fact .h4{margin-top:22px}
+.fact p{margin-top:8px;color:var(--ink2);font-size:17px;line-height:26px}
+html.m .steps{flex-direction:column;gap:34px;margin-top:44px}
+html.m .steps-line{left:17px;right:auto;top:0;bottom:0;width:2px;height:auto;background:linear-gradient(180deg,#51BAD4 0%,#3E63EF 20%,#88409F 40%,#AC2069 60%,#E03F3B 80%,#E9685F 100%)}
+html.m .step{width:342px;display:flex;gap:18px}
+html.m .step-n{flex:none}
+html.m .step .h4{margin-top:3px;font-size:20px;line-height:28px}
+html.m .facts{flex-direction:column;margin-top:56px;border-radius:24px}
+html.m .fact{padding:30px 26px 32px;border-left:0;border-top:1px solid rgba(11,11,11,.09)}
+html.m .fact:first-child{border-top:0}
+html.m .fact .fact-n{font-size:56px;line-height:58px}
+html.m .fact .h4{margin-top:14px}
+
+/* ---------- pytania ---------- */
+.faq-g{display:flex;justify-content:space-between;align-items:flex-start}
+.faq-l{width:420px}
+.faq-l .h2{width:420px}
+.faq-l p{margin-top:22px;color:var(--ink2)}
+.faq-l .uxn{margin-top:56px}
+.tel{font-weight:500;color:var(--ink);border-bottom:1px solid currentColor}
+.qa{width:740px;border-top:1px solid var(--ln)}
+.q{position:relative;padding:0 22px;margin:0 -22px;border-radius:18px;transition:background .2s}
+.q-ln{position:absolute;left:22px;right:22px;bottom:0;height:1px;background:var(--ln)}
+.q-h{display:flex;justify-content:space-between;align-items:center;gap:24px;padding:26px 0;cursor:pointer}
+.q-h .h4{font-size:21px;line-height:30px;font-weight:500}
+.q-i{width:40px;height:40px;flex:none;border-radius:50%;border:1px solid var(--ln);display:flex;align-items:center;justify-content:center;transition:background .2s,color .2s,transform .28s var(--ease),border-color .2s}
+.q-a{padding:0 64px 28px 0;color:var(--ink2);margin-top:-6px}
+.q:hover,.q.is-hover{background:rgba(255,255,255,.75)}
+.q:hover .q-i,.q.is-hover .q-i{background:var(--k);color:#fff;border-color:var(--k)}
+.q:hover .q-i{transform:rotate(90deg)}
+.q.is-open .q-i{background:var(--k);color:#fff;border-color:var(--k)}
+.q.is-focus{box-shadow:0 0 0 2px #3E63EF;background:rgba(255,255,255,.75)}
+.q.is-focus .q-ln,.q.is-hover .q-ln,.q:hover .q-ln{opacity:0}
+html.m .faq-g{flex-direction:column;gap:36px}
+html.m .faq-l,html.m .faq-l .h2,html.m .qa{width:342px}
+html.m .faq-l .uxn{margin-top:28px}
+html.m .q{padding:0;margin:0;border-radius:0}html.m .q-ln{left:0;right:0}
+html.m .q-h{padding:20px 0;gap:14px}
+html.m .q-h .h4{font-size:18px;line-height:26px}
+html.m .q-i{width:36px;height:36px}
+html.m .q-a{padding:0 0 22px;font-size:16px;line-height:25px}
+
+/* ---------- wycena ---------- */
+.quote{overflow:hidden}
+.quote-g{display:flex;justify-content:space-between;align-items:flex-start}
+.quote-l{width:500px;padding-top:8px}
+.quote-l .lead{margin-top:26px;color:var(--on-k2)}
+.next{margin-top:44px;border-top:1px solid var(--ln-k)}
+.next li{display:flex;gap:18px;align-items:center;padding:18px 0;border-bottom:1px solid var(--ln-k);font-size:19px;line-height:28px}
+.next i{font-style:normal;width:30px;height:30px;flex:none;border-radius:50%;border:1px solid rgba(255,255,255,.4);display:flex;align-items:center;justify-content:center;font-size:14px;line-height:18px}
+.contact{margin-top:44px;display:flex;flex-direction:column;gap:6px}
+.contact a{font-family:var(--fd);font-size:28px;line-height:36px;letter-spacing:-0.015em}
+.contact span{font-size:16px;line-height:24px;color:var(--on-k3);margin-top:8px}
+.quote-l .uxn{margin-top:40px}
+.form{width:640px;border-radius:32px;background:#fff;color:var(--ink);padding:44px;position:relative;box-shadow:0 40px 120px rgba(0,0,0,.5)}
+.form-q{font-family:var(--fd);font-weight:500;font-size:21px;line-height:28px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.chip{display:inline-flex;align-items:center;height:44px;padding:0 18px;border-radius:999px;border:1px solid rgba(11,11,11,.2);font-size:16px;line-height:24px;font-weight:500;cursor:pointer;transition:background .16s,color .16s,border-color .16s}
+.chip:hover,.chip.is-hover{border-color:var(--ink);background:rgba(11,11,11,.04)}
+.chip.is-on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.chip.is-focus{box-shadow:0 0 0 2px #fff,0 0 0 4px #3E63EF;border-color:var(--ink)}
+.f-row{display:flex;gap:16px;margin-top:22px}
+.f{display:flex;flex-direction:column;gap:8px;flex:1}
+.f label,.f .lb{font-size:15px;line-height:22px;font-weight:500}
+.f .opt{font-weight:400;color:var(--ink3)}
+.in{display:flex;align-items:center;height:54px;padding:0 16px;border-radius:14px;border:1px solid rgba(11,11,11,.22);background:#fff;font-size:17px;line-height:24px;color:var(--ink3);transition:border-color .16s,box-shadow .16s}
+.in.ta{height:116px;align-items:flex-start;padding:14px 16px}
+.in:hover,.in.is-hover{border-color:rgba(11,11,11,.55)}
+.in.is-focus{border-color:var(--ink);box-shadow:0 0 0 2px #fff,0 0 0 4px #3E63EF;color:var(--ink)}
+.in.is-fill{color:var(--ink)}
+.in.is-err{border-color:#C7281F;box-shadow:0 0 0 1px #C7281F;color:var(--ink)}
+.f-err{font-size:14px;line-height:20px;color:#B4231A}
+.ck{display:flex;gap:12px;align-items:flex-start;margin-top:22px;font-size:15px;line-height:22px;color:var(--ink2)}
+.ck i{width:22px;height:22px;flex:none;border-radius:6px;border:1px solid rgba(11,11,11,.35);margin-top:0;display:flex;align-items:center;justify-content:center;color:#fff}
+.ck.is-on i{background:var(--ink);border-color:var(--ink)}
+.ck.is-hover i{border-color:var(--ink)}
+.ck.is-focus i{box-shadow:0 0 0 2px #fff,0 0 0 4px #3E63EF}
+.ck+.ck{margin-top:12px}
+.form .btn{margin-top:28px}
+.form-note{margin-top:16px;font-size:14px;line-height:20px;color:var(--ink3);text-align:center}
+html.m .quote-g{flex-direction:column;gap:44px}
+html.m .quote-l{width:342px}
+html.m .next li{font-size:17px;line-height:26px;padding:15px 0}
+html.m .contact a{font-size:24px;line-height:32px}
+html.m .form{width:342px;padding:26px 20px 28px;border-radius:24px}
+html.m .f-row{flex-direction:column;gap:18px;margin-top:18px}
+html.m .chip{height:42px;padding:0 15px;font-size:15px}
+
+/* ---------- stopka ---------- */
+.foot{padding:0 0 44px;background:var(--k);color:#fff;position:relative}
+.foot-big{font-family:var(--fd);font-weight:300;font-size:92px;line-height:96px;letter-spacing:-0.04em;padding:120px 0 96px;border-top:1px solid var(--ln-k)}
+.foot-g{display:flex;justify-content:space-between;align-items:flex-start;padding-top:56px;border-top:1px solid var(--ln-k)}
+.foot-b{width:330px}
+.foot-b .logo{height:34px;width:auto;display:block;color:#fff}
+.foot-b p{margin-top:22px;font-size:16px;line-height:24px;color:var(--on-k3)}
+.foot-c{display:flex;flex-direction:column;gap:12px;width:190px}
+.foot-c b{font-weight:500;font-size:15px;line-height:22px;color:var(--on-k3);margin-bottom:6px}
+.fl{font-size:17px;line-height:26px;color:#fff;position:relative;align-self:flex-start;transition:color .16s}
+.fl::after{content:"";position:absolute;left:0;right:0;bottom:-3px;height:2px;background:var(--heat);transform:scaleX(0);transform-origin:left;transition:transform .26s var(--ease)}
+.fl:hover::after,.fl.is-hover::after{transform:none}
+.fl.is-focus{box-shadow:0 0 0 2px #6E8BFF;border-radius:4px;padding:0 6px;margin:0 -6px}
+.foot-end{display:flex;justify-content:space-between;align-items:center;margin-top:88px;font-size:15px;line-height:22px;color:var(--on-k3)}
+.foot-end div{display:flex;gap:28px}
+html.m .foot-big{font-size:44px;line-height:46px;letter-spacing:-0.03em;padding:72px 0 56px}
+html.m .foot-g{flex-wrap:wrap;gap:40px 0;padding-top:40px}
+html.m .foot-b{width:342px}
+html.m .foot-c{width:171px}
+html.m .foot-end{flex-direction:column;align-items:flex-start;gap:14px;margin-top:56px}
+html.m .foot-end div{flex-wrap:wrap;gap:8px 20px}
+
+/* ---------- pozycje znaczników na ekranach ---------- */
+.p1{left:211px;top:3px}.p2{left:211px;top:407px}.p3{left:211px;top:504px}
+html.m .hero-a .p1{left:25px;top:0}html.m .hero-a .p2{left:25px;top:341px}html.m .hero-a .p3{left:25px;top:422px}
+.mA{left:-17px;top:458px}.mB{left:468px;top:216px}.mC{left:468px;top:587px}
+html.m .mA{left:-10px;top:215px}html.m .mB{left:152px;top:185px}html.m .mC{left:152px;top:433px}
+
+/* ---------- ocena przy obietnicy ---------- */
+.rate{display:inline-flex;align-items:center;gap:10px;height:36px;padding:0 14px 0 12px;border-radius:999px;border:1px solid var(--ln-k);font-size:15px;line-height:22px;color:var(--on-k2);margin-bottom:28px}
+.rate b{font-weight:500;color:#fff}
+.stars{display:inline-flex;gap:2px;color:#fff}
+.stars .ic{fill:currentColor;stroke:none}
+html.m .rate{margin-bottom:22px}
+.a-aura{position:absolute;border-radius:50%;pointer-events:none;background:radial-gradient(circle,rgba(233,104,95,.55) 0%,rgba(172,32,105,.36) 30%,rgba(62,99,239,.3) 58%,rgba(81,186,212,0) 100%);filter:blur(50px)}
+
+/* ---------- położenie poświat (komputer / telefon) ---------- */
+.hh1{width:780px;height:780px;right:-190px;top:170px;opacity:.9}
+.hh2{width:640px;height:640px;right:170px;top:-300px;opacity:.5;filter:blur(60px)}
+html.m .hh1{width:520px;height:520px;right:-150px;top:760px;opacity:.9}
+html.m .hh2{width:420px;height:420px;right:-200px;top:-220px;opacity:.5}
+.qh1{width:1000px;height:1000px;right:-240px;top:40px;opacity:.9;filter:blur(60px)}
+.qh2{width:620px;height:620px;left:-300px;top:420px;opacity:.38;filter:blur(80px)}
+html.m .qh1{width:560px;height:560px;right:-200px;top:820px;opacity:.9;filter:blur(40px)}
+html.m .qh2{width:360px;height:360px;left:-220px;top:300px;opacity:.4;filter:blur(60px)}
+.oh{width:520px;height:520px;right:-120px;top:-60px;opacity:.75;filter:blur(40px)}
+html.m .oh{width:340px;height:340px;right:-140px;top:150px;opacity:.75;filter:blur(30px)}
+.tel{white-space:nowrap}
+
+/* ---------- wersja do Figmy: stany tylko tam, gdzie je jawnie pokazujemy ---------- */
+html.fig .lnk::after,html.fig .nav-a::after,html.fig .fl::after{display:none}
+html.fig .lnk.is-hover::after,html.fig .nav-a.is-hover::after,html.fig .nav-a.is-on::after,html.fig .fl.is-hover::after{display:block}
+html.fig .row-heat,html.fig .stage-line{display:none}
+html.fig .row.is-hover .row-heat,html.fig .case.is-hover .stage-line{display:block}
+
+/* ================= DESIGN SYSTEM (plansze) ================= */
+html.ds,html.ds body{background:#fff}
+.b{width:1440px;padding:104px 100px;position:relative;background:#fff;overflow:hidden}
+.b-k{background:var(--k);color:#fff}
+.b-t{background:var(--t-blue)}
+.b-h{display:flex;justify-content:space-between;align-items:flex-end;gap:60px;margin-bottom:64px}
+.b-h .h2{width:720px}
+.b-h p{width:440px;color:var(--ink2);padding-bottom:6px}
+.b-k .b-h p{color:var(--on-k2)}
+.b-no{font-size:15px;line-height:22px;color:var(--ink3);margin-bottom:18px}
+.b-k .b-no{color:var(--on-k3)}
+.st-cap{display:flex;gap:12px;align-items:baseline;margin:40px 0 12px;font-size:15px;line-height:22px;color:var(--ink2)}
+.st-cap:first-of-type{margin-top:0}
+.st-cap b{font-weight:500;font-size:17px;line-height:24px;color:var(--ink)}
+.b-k .st-cap{color:var(--on-k2)}.b-k .st-cap b{color:#fff}
+.st-row{display:flex;border-radius:22px}
+.st-row.k{background:var(--k)}.st-row.t{background:var(--t-blue)}.st-row.p{background:var(--t-peach)}
+.st-row.wht{background:#fff;box-shadow:inset 0 0 0 1px var(--ln)}
+.st-row.bare{border-radius:0}
+.st{flex:1;min-width:0;padding:20px 22px 30px;display:flex;flex-direction:column;align-items:flex-start;gap:16px}
+.st-row.bare .st{padding:0 24px 0 0}
+.st-l{font-size:14px;line-height:20px;color:var(--ink3)}
+.st-row.k .st-l,.b-k .st-l{color:var(--on-k3)}
+.st-col{display:flex;flex-direction:column;gap:10px}
+.st-col .st-l{margin-top:22px}
+.st-col .st-l:first-child{margin-top:0}
+.ds-spec{display:flex;gap:40px;margin-top:44px}
+.ds-spec div{flex:1}
+.ds-spec b{display:block;font-weight:500;font-size:17px;line-height:24px;margin-bottom:6px}
+.ds-spec p{font-size:16px;line-height:24px;color:var(--ink2)}
+.b-k .ds-spec p{color:var(--on-k2)}
+.sw-row{display:flex;gap:20px}
+.sw{flex:1}
+.sw i{display:block;height:132px;border-radius:20px;box-shadow:inset 0 0 0 1px rgba(11,11,11,.08)}
+.sw b{display:block;font-weight:500;font-size:17px;line-height:24px;margin-top:14px}
+.sw span{display:block;font-size:15px;line-height:22px;color:var(--ink2)}
+.sw em{display:block;font-style:normal;font-size:14px;line-height:20px;color:var(--ink3);margin-top:4px}
+.ds-sub{font-family:var(--fd);font-weight:500;font-size:21px;line-height:28px;margin:64px 0 24px}
+.ds-sub:first-of-type{margin-top:0}
+.heat-bar{height:72px;border-radius:20px;background:var(--heat-r)}
+.heat-demo{position:relative;height:300px;border-radius:28px;background:var(--k);overflow:hidden}
+.ty{display:flex;align-items:baseline;gap:40px;padding:26px 0;border-bottom:1px solid var(--ln)}
+.ty-m{width:260px;flex:none;font-size:15px;line-height:22px;color:var(--ink2)}
+.ty-m b{display:block;font-weight:500;color:var(--ink);font-size:17px;line-height:24px}
+.ty-s{flex:1}
+.grid-demo{display:flex;gap:24px;height:120px}
+.grid-demo i{flex:1;background:rgba(62,99,239,.12);border-radius:6px}
+.sp-row{display:flex;align-items:flex-end;gap:28px}
+.sp-row div{display:flex;flex-direction:column;align-items:center;gap:10px;font-size:14px;line-height:20px;color:var(--ink2)}
+.sp-row i{display:block;background:var(--k);border-radius:3px;width:20px}
+.rad-row{display:flex;gap:28px;align-items:flex-end}
+.rad-row div{display:flex;flex-direction:column;gap:10px;font-size:14px;line-height:20px;color:var(--ink2)}
+.rad-row i{display:block;width:120px;height:84px;background:var(--t-blue);border:1px solid rgba(11,11,11,.16)}
+.mo{display:flex;border-top:1px solid var(--ln-k)}
+.mo div{flex:1;padding:26px 24px 26px 0;border-bottom:1px solid var(--ln-k)}
+.mo b{display:block;font-family:var(--fd);font-weight:300;font-size:48px;line-height:52px;letter-spacing:-0.03em}
+.mo span{display:block;font-size:16px;line-height:24px;color:var(--on-k2);margin-top:8px}
+.note.stat{position:static;box-shadow:0 14px 40px rgba(0,0,0,.35)}
+.pin.stat,.mk.stat{position:static;display:block}
+.mk.stat{display:flex}
+
+.case-st{display:flex;gap:41px;align-items:flex-start}
+.case-st>div{display:flex;flex-direction:column;gap:14px}
+.case-st .case-n{width:386px}
+.case-st.wide{flex-direction:column;gap:28px}
+.case-st.wide .case-w{width:780px}
+.q-st{display:flex;align-items:flex-start;gap:40px}
+.q-st .st-l{width:160px;padding-top:32px;flex:none}
+.q-st .qa{width:740px}
+.mk-row{display:flex;gap:56px;align-items:flex-start}
+.mk-row>div{display:flex;flex-direction:column;align-items:flex-start;gap:16px}
+.rate{white-space:nowrap}
+
+</style></head><body><section class="b b-k" aria-label="01 Zasada: mapa uwagi">
+<p class="b-no">Creative Vision 2027, design system</p>
+<div class="b-h"><h2 class="h2">Gradient marki to skala ciepła.</h2><p>Kolory logo układają się jak mapa uwagi z badań UX: od chłodnego do ciepłego. Na stronie pokazują, gdzie patrzy klient i co za chwilę kliknie.</p></div>
+<div class="heat-demo"><div class="heat" style="width:520px;height:520px;left:120px;top:-110px;opacity:.95"></div><div class="heat cool" style="width:520px;height:520px;left:560px;top:-200px;opacity:.6;filter:blur(50px)"></div><div class="heat spot" style="width:180px;height:180px;left:900px;top:60px;opacity:.9"></div><div class="heat spot" style="width:110px;height:110px;left:1060px;top:150px;opacity:.8"></div></div>
+<div class="ds-spec"><div><b>Plama ciepła</b><p>Rozmyte koło od koralu w środku do turkusu na brzegu. Stoi tam, gdzie ma trafić wzrok: przy głównym przycisku i na opisanych ekranach.</p></div><div><b>Obwódka i linia</b><p>Pod kursorem element się nagrzewa. Dostaje obwódkę 2 px albo linię w pełnej skali ciepła.</p></div><div><b>Temperatura strony</b><p>Tła sekcji idą od lodu na górze do brzoskwini na dole. Im bliżej formularza, tym cieplej.</p></div><div><b>Czego nie robimy</b><p>Gradient nie jest ozdobą. Nie wypełnia nagłówków, ikon ani dużych teł w jasnych sekcjach.</p></div></div>
+</section>
+<section class="b" aria-label="02 Kolory"><div class="b-h"><h2 class="h2">Kolory</h2><p>Czerń i biel niosą treść. Skala ciepła pojawia się tylko tam, gdzie coś ma przyciągnąć wzrok albo reaguje na kursor.</p></div><h3 class="ds-sub">Podstawa</h3><div class="sw-row"><div class="sw"><i style="background:#0B0B0B" aria-label="Kolor|Czerń"></i><b>Czerń</b><span>#0B0B0B</span><em>Ciemne sekcje, tekst, przyciski</em></div><div class="sw"><i style="background:#141416" aria-label="Kolor|Grafit"></i><b>Grafit</b><span>#141416</span><em>Sceny realizacji</em></div><div class="sw"><i style="background:#1E1E22" aria-label="Kolor|Popiół"></i><b>Popiół</b><span>#1E1E22</span><em>Wciśnięte na ciemnym</em></div><div class="sw"><i style="background:#FFFFFF" aria-label="Kolor|Biel"></i><b>Biel</b><span>#FFFFFF</span><em>Karty, pola, przyciski</em></div><div class="sw"><i style="background:#484754" aria-label="Kolor|Tekst drugi"></i><b>Tekst drugi</b><span>#484754</span><em>Opisy, kontrast 8,2:1</em></div><div class="sw"><i style="background:#6B6A78" aria-label="Kolor|Tekst trzeci"></i><b>Tekst trzeci</b><span>#6B6A78</span><em>Podpisy, kontrast min. 4,7:1</em></div></div><h3 class="ds-sub">Skala ciepła, od chłodnego do ciepłego</h3><div class="heat-bar" aria-label="Skala ciepła"></div><div class="sw-row" style="margin-top:20px"><div class="sw"><i style="background:#51BAD4" aria-label="Kolor|Turkus"></i><b>Turkus</b><span>#51BAD4</span><em>Brzeg plamy</em></div><div class="sw"><i style="background:#3E63EF" aria-label="Kolor|Błękit"></i><b>Błękit</b><span>#3E63EF</span><em>Chłodny środek, fokus</em></div><div class="sw"><i style="background:#88409F" aria-label="Kolor|Fiolet"></i><b>Fiolet</b><span>#88409F</span><em>Przejście</em></div><div class="sw"><i style="background:#AC2069" aria-label="Kolor|Magenta"></i><b>Magenta</b><span>#AC2069</span><em>Przejście</em></div><div class="sw"><i style="background:#E03F3B" aria-label="Kolor|Czerwień"></i><b>Czerwień</b><span>#E03F3B</span><em>Gorący środek</em></div><div class="sw"><i style="background:#E9685F" aria-label="Kolor|Koral"></i><b>Koral</b><span>#E9685F</span><em>Najcieplejszy punkt</em></div></div><h3 class="ds-sub">Temperatura sekcji, od góry do dołu strony</h3><div class="sw-row"><div class="sw"><i style="background:#EDF5F9" aria-label="Kolor|Lód"></i><b>Lód</b><span>#EDF5F9</span><em>Sekcja audytu</em></div><div class="sw"><i style="background:#EEF1FC" aria-label="Kolor|Chłód"></i><b>Chłód</b><span>#EEF1FC</span><em>Sekcja usług</em></div><div class="sw"><i style="background:#F4EFF8" aria-label="Kolor|Lila"></i><b>Lila</b><span>#F4EFF8</span><em>Zapas na podstrony</em></div><div class="sw"><i style="background:#FAEFF3" aria-label="Kolor|Róż"></i><b>Róż</b><span>#FAEFF3</span><em>Sekcja procesu</em></div><div class="sw"><i style="background:#FCF0EE" aria-label="Kolor|Brzoskwinia"></i><b>Brzoskwinia</b><span>#FCF0EE</span><em>Sekcja pytań</em></div><div class="sw"><i style="background:#0B0B0B" aria-label="Kolor|Czerń"></i><b>Czerń</b><span>#0B0B0B</span><em>Hero, realizacje, wycena</em></div></div><h3 class="ds-sub">Funkcje</h3><div class="sw-row"><div class="sw"><i style="background:#3E63EF" aria-label="Kolor|Fokus na jasnym"></i><b>Fokus na jasnym</b><span>#3E63EF</span><em>Pierścień 2 px</em></div><div class="sw"><i style="background:#6E8BFF" aria-label="Kolor|Fokus na ciemnym"></i><b>Fokus na ciemnym</b><span>#6E8BFF</span><em>Pierścień 2 px, kontrast 6,4:1</em></div><div class="sw"><i style="background:#C7281F" aria-label="Kolor|Błąd"></i><b>Błąd</b><span>#C7281F</span><em>Obwódka pola</em></div><div class="sw"><i style="background:#B4231A" aria-label="Kolor|Tekst błędu"></i><b>Tekst błędu</b><span>#B4231A</span><em>Kontrast 6,6:1</em></div><div class="sw"></div><div class="sw"></div></div></section>
+<section class="b" aria-label="03 Typografia"><div class="b-h"><h2 class="h2">Typografia</h2><p>Jeden krój: Jost, ten sam co w logo, panelu i mailach. Duże nagłówki w odmianie Regular, liczby w Light.</p></div><div style="border-top:1px solid var(--ln)"><div class="ty"><div class="ty-m"><b>Nagłówek 1</b>Regular, 84 / 86, światło -3,5%<br>telefon 45 / 46</div><div class="ty-s"><p class="h1" style="" aria-label="Styl|Nagłówek 1">Projektujemy te sekundy.</p></div></div><div class="ty"><div class="ty-m"><b>Nagłówek 2</b>Regular, 58 / 62, światło -3%<br>telefon 35 / 38</div><div class="ty-s"><p class="h2" style="" aria-label="Styl|Nagłówek 2">Z czym przychodzisz?</p></div></div><div class="ty"><div class="ty-m"><b>Liczba</b>Light, 76 / 76, światło -4%<br>telefon 56 / 58</div><div class="ty-s"><p class="" style="font-family:var(--fd);font-weight:300;font-size:76px;line-height:76px;letter-spacing:-0.04em" aria-label="Styl|Liczba">12 mies.</p></div></div><div class="ty"><div class="ty-m"><b>Nagłówek 3</b>Medium, 28 / 34, światło -1,5%<br>telefon 23 / 28</div><div class="ty-s"><p class="h3" style="" aria-label="Styl|Nagłówek 3">Sklep internetowy</p></div></div><div class="ty"><div class="ty-m"><b>Nagłówek 4</b>Medium, 21 / 28, światło -1%<br>telefon 19 / 26</div><div class="ty-s"><p class="h4" style="" aria-label="Styl|Nagłówek 4">Akceptacja i stała cena</p></div></div><div class="ty"><div class="ty-m"><b>Wstęp</b>Regular, 21 / 32<br>telefon 18 / 28</div><div class="ty-s"><p class="lead" style="" aria-label="Styl|Wstęp">Sprawdzamy, gdzie klienci się gubią, i projektujemy strony, w których od razu wiedzą, co zrobić.</p></div></div><div class="ty"><div class="ty-m"><b>Tekst</b>Regular, 18 / 28<br>telefon 17 / 26</div><div class="ty-s"><p class="" style="" aria-label="Styl|Tekst">Projekt otwierasz na swoim telefonie i klikasz jak gotowy sklep.</p></div></div><div class="ty"><div class="ty-m"><b>Tekst mały</b>Regular, 16 / 24</div><div class="ty-s"><p class="small" style="" aria-label="Styl|Tekst mały">Jeśli lepszy dla Ciebie będzie Shopify albo Shoper, powiemy to przed wyceną.</p></div></div><div class="ty"><div class="ty-m"><b>Podpis</b>Regular, 14 / 20, najmniejszy rozmiar na stronie</div><div class="ty-s"><p class="tiny" style="" aria-label="Styl|Podpis">Dane z formularza wykorzystamy tylko do odpowiedzi na zapytanie.</p></div></div></div></section>
+<section class="b" aria-label="04 Przyciski"><div class="b-h"><h2 class="h2">Przyciski</h2><p>Pod kursorem przycisk się nagrzewa: dostaje obwódkę w skali ciepła i poświatę. Etykieta i rozmiar zostają na miejscu.</p></div><p class="st-cap"><b>Główny na ciemnym</b>Biały. Jeden na ekran.</p><div class="st-row k"><div class="st"><p class="st-l">Domyślny</p><div class="btn btn-w " aria-label="Przycisk|Typ=Główny na ciemnym, Stan=Domyślny"><span>Wyceń projekt</span></div></div><div class="st"><p class="st-l">Hover</p><div class="btn btn-w is-hover" aria-label="Przycisk|Typ=Główny na ciemnym, Stan=Hover"><span>Wyceń projekt</span></div></div><div class="st"><p class="st-l">Wciśnięty</p><div class="btn btn-w is-press" aria-label="Przycisk|Typ=Główny na ciemnym, Stan=Wciśnięty"><span>Wyceń projekt</span></div></div><div class="st"><p class="st-l">Fokus</p><div class="btn btn-w is-focus" aria-label="Przycisk|Typ=Główny na ciemnym, Stan=Fokus"><span>Wyceń projekt</span></div></div><div class="st"><p class="st-l">Wyłączony</p><div class="btn btn-w is-off" aria-label="Przycisk|Typ=Główny na ciemnym, Stan=Wyłączony"><span>Wyceń projekt</span></div></div></div><p class="st-cap"><b>Drugi na ciemnym</b>Obrys.</p><div class="st-row k"><div class="st"><p class="st-l">Domyślny</p><div class="btn btn-gk " aria-label="Przycisk|Typ=Drugi na ciemnym, Stan=Domyślny"><span>Zobacz realizacje</span></div></div><div class="st"><p class="st-l">Hover</p><div class="btn btn-gk is-hover" aria-label="Przycisk|Typ=Drugi na ciemnym, Stan=Hover"><span>Zobacz realizacje</span></div></div><div class="st"><p class="st-l">Wciśnięty</p><div class="btn btn-gk is-press" aria-label="Przycisk|Typ=Drugi na ciemnym, Stan=Wciśnięty"><span>Zobacz realizacje</span></div></div><div class="st"><p class="st-l">Fokus</p><div class="btn btn-gk is-focus" aria-label="Przycisk|Typ=Drugi na ciemnym, Stan=Fokus"><span>Zobacz realizacje</span></div></div><div class="st"><p class="st-l">Wyłączony</p><div class="btn btn-gk is-off" aria-label="Przycisk|Typ=Drugi na ciemnym, Stan=Wyłączony"><span>Zobacz realizacje</span></div></div></div><p class="st-cap"><b>Główny na jasnym</b>Czarny.</p><div class="st-row t"><div class="st"><p class="st-l">Domyślny</p><div class="btn btn-k " aria-label="Przycisk|Typ=Główny na jasnym, Stan=Domyślny"><span>Wyślij zapytanie</span></div></div><div class="st"><p class="st-l">Hover</p><div class="btn btn-k is-hover" aria-label="Przycisk|Typ=Główny na jasnym, Stan=Hover"><span>Wyślij zapytanie</span></div></div><div class="st"><p class="st-l">Wciśnięty</p><div class="btn btn-k is-press" aria-label="Przycisk|Typ=Główny na jasnym, Stan=Wciśnięty"><span>Wyślij zapytanie</span></div></div><div class="st"><p class="st-l">Fokus</p><div class="btn btn-k is-focus" aria-label="Przycisk|Typ=Główny na jasnym, Stan=Fokus"><span>Wyślij zapytanie</span></div></div><div class="st"><p class="st-l">Wyłączony</p><div class="btn btn-k is-off" aria-label="Przycisk|Typ=Główny na jasnym, Stan=Wyłączony"><span>Wyślij zapytanie</span></div></div></div><p class="st-cap"><b>Drugi na jasnym</b>Obrys.</p><div class="st-row t"><div class="st"><p class="st-l">Domyślny</p><div class="btn btn-gl " aria-label="Przycisk|Typ=Drugi na jasnym, Stan=Domyślny"><span>Zobacz cennik</span></div></div><div class="st"><p class="st-l">Hover</p><div class="btn btn-gl is-hover" aria-label="Przycisk|Typ=Drugi na jasnym, Stan=Hover"><span>Zobacz cennik</span></div></div><div class="st"><p class="st-l">Wciśnięty</p><div class="btn btn-gl is-press" aria-label="Przycisk|Typ=Drugi na jasnym, Stan=Wciśnięty"><span>Zobacz cennik</span></div></div><div class="st"><p class="st-l">Fokus</p><div class="btn btn-gl is-focus" aria-label="Przycisk|Typ=Drugi na jasnym, Stan=Fokus"><span>Zobacz cennik</span></div></div><div class="st"><p class="st-l">Wyłączony</p><div class="btn btn-gl is-off" aria-label="Przycisk|Typ=Drugi na jasnym, Stan=Wyłączony"><span>Zobacz cennik</span></div></div></div><p class="st-cap"><b>Mały na ciemnym</b>Nawigacja.</p><div class="st-row k"><div class="st"><p class="st-l">Domyślny</p><div class="btn btn-gk btn-s " aria-label="Przycisk|Typ=Mały na ciemnym, Stan=Domyślny"><span>Wyceń projekt</span></div></div><div class="st"><p class="st-l">Hover</p><div class="btn btn-gk btn-s is-hover" aria-label="Przycisk|Typ=Mały na ciemnym, Stan=Hover"><span>Wyceń projekt</span></div></div><div class="st"><p class="st-l">Wciśnięty</p><div class="btn btn-gk btn-s is-press" aria-label="Przycisk|Typ=Mały na ciemnym, Stan=Wciśnięty"><span>Wyceń projekt</span></div></div><div class="st"><p class="st-l">Fokus</p><div class="btn btn-gk btn-s is-focus" aria-label="Przycisk|Typ=Mały na ciemnym, Stan=Fokus"><span>Wyceń projekt</span></div></div><div class="st"><p class="st-l">Wyłączony</p><div class="btn btn-gk btn-s is-off" aria-label="Przycisk|Typ=Mały na ciemnym, Stan=Wyłączony"><span>Wyceń projekt</span></div></div></div><div class="ds-spec"><div><b>Hover</b><p>Obwódka 2 px w skali ciepła, 180 ms. Poświata pod przyciskiem, 240 ms.</p></div><div><b>Wciśnięty</b><p>Skala 97,5%, tło o ton ciemniejsze. Obwódka zostaje.</p></div><div><b>Fokus</b><p>Niebieska obwódka 2 px i miękka aureola 4 px. Zawsze widoczny przy obsłudze klawiaturą.</p></div><div><b>Rozmiary</b><p>Wysokość 58 px, mały 46 px. Pole dotyku nigdy poniżej 44 px.</p></div></div></section>
+<section class="b" aria-label="05 Linki i nawigacja"><div class="b-h"><h2 class="h2">Linki i nawigacja</h2><p>Podkreślenie rośnie od lewej i przechodzi w skalę ciepła. Strzałka przesuwa się o 3 px w stronę, w którą prowadzi link.</p></div><p class="st-cap"><b>Link w nawigacji</b>Aktywny pokazuje, gdzie jesteś.</p><div class="st-row k"><div class="st"><p class="st-l">Domyślny</p><div class="nav-a " aria-label="Link nawigacji|Stan=Domyślny">Realizacje</div></div><div class="st"><p class="st-l">Hover</p><div class="nav-a is-hover" aria-label="Link nawigacji|Stan=Hover">Realizacje</div></div><div class="st"><p class="st-l">Aktywny</p><div class="nav-a is-on" aria-label="Link nawigacji|Stan=Aktywny">Realizacje</div></div><div class="st"><p class="st-l">Fokus</p><div class="nav-a is-focus" aria-label="Link nawigacji|Stan=Fokus">Realizacje</div></div></div><p class="st-cap"><b>Link tekstowy na jasnym</b></p><div class="st-row t"><div class="st"><p class="st-l">Domyślny</p><div class="lnk " aria-label="Link|Tło=Jasne, Stan=Domyślny">Zobacz całą realizację<svg class="ic" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" ><path d="M7 7h10v10" /><path d="M7 17 17 7" /></svg></div></div><div class="st"><p class="st-l">Hover</p><div class="lnk is-hover" aria-label="Link|Tło=Jasne, Stan=Hover">Zobacz całą realizację<svg class="ic" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" ><path d="M7 7h10v10" /><path d="M7 17 17 7" /></svg></div></div><div class="st"><p class="st-l">Fokus</p><div class="lnk is-focus" aria-label="Link|Tło=Jasne, Stan=Fokus">Zobacz całą realizację<svg class="ic" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" ><path d="M7 7h10v10" /><path d="M7 17 17 7" /></svg></div></div><div class="st"></div></div><p class="st-cap"><b>Link tekstowy na ciemnym</b></p><div class="st-row k"><div class="st"><p class="st-l">Domyślny</p><div class="lnk " aria-label="Link|Tło=Ciemne, Stan=Domyślny" style="color:#fff">Zobacz całą realizację<svg class="ic" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" ><path d="M7 7h10v10" /><path d="M7 17 17 7" /></svg></div></div><div class="st"><p class="st-l">Hover</p><div class="lnk is-hover" aria-label="Link|Tło=Ciemne, Stan=Hover" style="color:#fff">Zobacz całą realizację<svg class="ic" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" ><path d="M7 7h10v10" /><path d="M7 17 17 7" /></svg></div></div><div class="st"><p class="st-l">Fokus</p><div class="lnk is-focus" aria-label="Link|Tło=Ciemne, Stan=Fokus" style="color:#fff">Zobacz całą realizację<svg class="ic" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" ><path d="M7 7h10v10" /><path d="M7 17 17 7" /></svg></div></div><div class="st"></div></div><p class="st-cap"><b>Link w stopce</b></p><div class="st-row k"><div class="st"><p class="st-l">Domyślny</p><div class="fl " aria-label="Link stopki|Stan=Domyślny">Strony firmowe</div></div><div class="st"><p class="st-l">Hover</p><div class="fl is-hover" aria-label="Link stopki|Stan=Hover">Strony firmowe</div></div><div class="st"><p class="st-l">Fokus</p><div class="fl is-focus" aria-label="Link stopki|Stan=Fokus">Strony firmowe</div></div><div class="st"></div></div><div class="ds-spec"><div><b>Hover</b><p>Linia 2 px w skali ciepła rośnie od lewej w 280 ms.</p></div><div><b>Strzałka</b><p>Przesuwa się o 3 px w górę i w prawo, 240 ms.</p></div><div><b>Aktywny</b><p>Biała linia pod pozycją menu. Bez gradientu, żeby nie mylić z hoverem.</p></div><div><b>Fokus</b><p>Niebieski pierścień 2 px z zaokrągleniem 4 px.</p></div></div></section>
+<section class="b b-t" aria-label="06 Wiersz usługi"><div class="b-h"><h2 class="h2">Wiersz usługi</h2><p>Cały wiersz jest linkiem. Pod kursorem odwraca kolory, a strzałka obraca się o 45 stopni i wskazuje kierunek.</p></div><div class="st-col"><p class="st-l">Domyślny</p><div class="row " aria-label="Wiersz usługi|Stan=Domyślny"><span class="row-n h3">Sklep internetowy</span><span class="row-d">Sklep na PrestaShop z BLIK-iem i InPostem. Mamy status PrestaShop Expert.</span><span class="row-p">od 9 900 zł netto</span><span class="row-go"><svg class="ic" xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" ><path d="M7 7h10v10" /><path d="M7 17 17 7" /></svg></span><i class="row-ln"></i><i class="row-heat"></i></div><p class="st-l">Hover</p><div class="row is-hover" aria-label="Wiersz usługi|Stan=Hover"><span class="row-n h3">Sklep internetowy</span><span class="row-d">Sklep na PrestaShop z BLIK-iem i InPostem. Mamy status PrestaShop Expert.</span><span class="row-p">od 9 900 zł netto</span><span class="row-go"><svg class="ic" xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" ><path d="M5 12h14" /><path d="m12 5 7 7-7 7" /></svg></span><i class="row-ln"></i><i class="row-heat"></i></div><p class="st-l">Wciśnięty</p><div class="row is-press" aria-label="Wiersz usługi|Stan=Wciśnięty"><span class="row-n h3">Sklep internetowy</span><span class="row-d">Sklep na PrestaShop z BLIK-iem i InPostem. Mamy status PrestaShop Expert.</span><span class="row-p">od 9 900 zł netto</span><span class="row-go"><svg class="ic" xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" ><path d="M5 12h14" /><path d="m12 5 7 7-7 7" /></svg></span><i class="row-ln"></i><i class="row-heat"></i></div><p class="st-l">Fokus</p><div class="row is-focus" aria-label="Wiersz usługi|Stan=Fokus"><span class="row-n h3">Sklep internetowy</span><span class="row-d">Sklep na PrestaShop z BLIK-iem i InPostem. Mamy status PrestaShop Expert.</span><span class="row-p">od 9 900 zł netto</span><span class="row-go"><svg class="ic" xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" ><path d="M7 7h10v10" /><path d="M7 17 17 7" /></svg></span><i class="row-ln"></i><i class="row-heat"></i></div></div><div class="ds-spec"><div><b>Hover</b><p>Tło czarne, tekst biały, 200 ms. Na dole wiersza linia 2 px w skali ciepła.</p></div><div><b>Strzałka</b><p>Koło wypełnia się bielą, ikona obraca się o 45 stopni w 280 ms.</p></div><div><b>Fokus</b><p>Niebieski pierścień 2 px wokół całego wiersza.</p></div><div><b>Telefon</b><p>Bez stanu hover. Wiersz układa się w kolumnę, cena pod opisem.</p></div></div></section>
+<section class="b b-k" aria-label="07 Karta realizacji"><div class="b-h"><h2 class="h2">Karta realizacji</h2><p>Ekran unosi się o 10 px, pod nim rozgrzewa się plama ciepła, a na dole sceny pojawia się linia w skali ciepła.</p></div><div class="case-st"><div><p class="st-l">Domyślny</p><div class="case case-n " aria-label="Karta realizacji|Realizacja=Reha-baby, Stan=Domyślny"><div class="stage"><div class="heat" style="width:420px;height:420px;left:0;top:220px"></div><div class="ph"><img src="IMG/ph-rb-hero.jpg" alt="Strona Reha-baby na telefonie"></div><i class="stage-line"></i></div><div class="case-t"><div><h3 class="h3">Reha-baby</h3><p class="case-k">Strona gabinetu fizjoterapii dziecięcej</p><p class="case-d">Strona, która uspokaja rodziców i od razu pozwala zadzwonić.</p></div><span class="case-go"><svg class="ic" xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" ><path d="M7 7h10v10" /><path d="M7 17 17 7" /></svg></span></div></div></div><div><p class="st-l">Hover</p><div class="case case-n is-hover" aria-label="Karta realizacji|Realizacja=Reha-baby, Stan=Hover"><div class="stage"><div class="heat" style="width:420px;height:420px;left:0;top:220px"></div><div class="ph"><img src="IMG/ph-rb-hero.jpg" alt="Strona Reha-baby na telefonie"></div><i class="stage-line"></i></div><div class="case-t"><div><h3 class="h3">Reha-baby</h3><p class="case-k">Strona gabinetu fizjoterapii dziecięcej</p><p class="case-d">Strona, która uspokaja rodziców i od razu pozwala zadzwonić.</p></div><span class="case-go"><svg class="ic" xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" ><path d="M5 12h14" /><path d="m12 5 7 7-7 7" /></svg></span></div></div></div><div><p class="st-l">Fokus</p><div class="case case-n is-focus" aria-label="Karta realizacji|Realizacja=Reha-baby, Stan=Fokus"><div class="stage"><div class="heat" style="width:420px;height:420px;left:0;top:220px"></div><div class="ph"><img src="IMG/ph-rb-hero.jpg" alt="Strona Reha-baby na telefonie"></div><i class="stage-line"></i></div><div class="case-t"><div><h3 class="h3">Reha-baby</h3><p class="case-k">Strona gabinetu fizjoterapii dziecięcej</p><p class="case-d">Strona, która uspokaja rodziców i od razu pozwala zadzwonić.</p></div><span class="case-go"><svg class="ic" xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" ><path d="M7 7h10v10" /><path d="M7 17 17 7" /></svg></span></div></div></div></div><div class="ds-spec"><div><b>Ekran</b><p>Przesunięcie o 10 px w górę, 500 ms. Sam zrzut się nie skaluje, więc zostaje ostry.</p></div><div><b>Ciepło</b><p>Plama pod ekranem: krycie z 20% do 75%, 400 ms.</p></div><div><b>Strzałka</b><p>Jak w wierszu usługi: białe koło i obrót o 45 stopni.</p></div><div><b>Fokus</b><p>Pierścień 2 px wokół sceny, z odstępem 3 px.</p></div></div></section>
+<section class="b b-k" aria-label="07b Karty realizacji: wszystkie warianty"><div class="b-h"><h2 class="h2">Karty realizacji, komplet</h2><p>Każda realizacja ma swój wariant karty w trzech stanach. Na stronie podmieniasz tylko właściwość „Realizacja”.</p></div><p class="st-cap"><b>Kaflowe Ciepło</b>Sklep internetowy z piecami i kominkami</p><div class="case-st wide"><div><p class="st-l">Domyślny</p><div class="case case-w " aria-label="Karta realizacji|Realizacja=Kaflowe Ciepło, Stan=Domyślny"><div class="stage"><div class="heat" style="width:560px;height:560px;left:120px;top:200px"></div><div class="sheet"><img src="IMG/kc-d-hero.jpg" alt="Sklep Kaflowe Ciepło na komputerze"></div><i class="stage-line"></i></div><div class="case-t"><div><h3 class="h3">Kaflowe Ciepło</h3><p class="case-k">Sklep internetowy z piecami i kominkami</p><p class="case-d">Sklep, w którym łatwiej dobrać piec niż do niego zadzwonić.</p></div><span class="case-go"><svg class="ic" xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" ><path d="M7 7h10v10" /><path d="M7 17 17 7" /></svg></span></div></div></div><div><p class="st-l">Hover</p><div class="case case-w is-hover" aria-label="Karta realizacji|Realizacja=Kaflowe Ciepło, Stan=Hover"><div class="stage"><div class="heat" style="width:560px;height:560px;left:120px;top:200px"></div><div class="sheet"><img src="IMG/kc-d-hero.jpg" alt="Sklep Kaflowe Ciepło na komputerze"></div><i class="stage-line"></i></div><div class="case-t"><div><h3 class="h3">Kaflowe Ciepło</h3><p class="case-k">Sklep internetowy z piecami i kominkami</p><p class="case-d">Sklep, w którym łatwiej dobrać piec niż do niego zadzwonić.</p></div><span class="case-go"><svg class="ic" xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" ><path d="M5 12h14" /><path d="m12 5 7 7-7 7" /></svg></span></div></div></div><div><p class="st-l">Fokus</p><div class="case case-w is-focus" aria-label="Karta realizacji|Realizacja=Kaflowe Ciepło, Stan=Fokus"><div class="stage"><div class="heat" style="width:560px;height:560px;left:120px;top:200px"></div><div class="sheet"><img src="IMG/kc-d-hero.jpg" alt="Sklep Kaflowe Ciepło na komputerze"></div><i class="stage-line"></i></div><div class="case-t"><div><h3 class="h3">Kaflowe Ciepło</h3><p class="case-k">Sklep internetowy z piecami i kominkami</p><p class="case-d">Sklep, w którym łatwiej dobrać piec niż do niego zadzwonić.</p></div><span class="case-go"><svg class="ic" xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" ><path d="M7 7h10v10" /><path d="M7 17 17 7" /></svg></span></div></div></div></div><p class="st-cap"><b>4clubbers</b>Aplikacja dla fanów muzyki klubowej</p><div class="case-st "><div><p class="st-l">Domyślny</p><div class="case case-n " aria-label="Karta realizacji|Realizacja=4clubbers, Stan=Domyślny"><div class="stage"><div class="heat" style="width:420px;height:420px;left:0;top:220px"></div><div class="ph"><img src="IMG/ph-4c-home.jpg" alt="Aplikacja 4clubbers na telefonie"></div><i class="stage-line"></i></div><div class="case-t"><div><h3 class="h3">4clubbers</h3><p class="case-k">Aplikacja dla fanów muzyki klubowej</p><p class="case-d">Od katalogu wydarzeń z mapą po społeczność, z którą jedzie się na festiwal.</p></div><span class="case-go"><svg class="ic" xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" ><path d="M7 7h10v10" /><path d="M7 17 17 7" /></svg></span></div></div></div><div><p class="st-l">Hover</p><div class="case case-n is-hover" aria-label="Karta realizacji|Realizacja=4clubbers, Stan=Hover"><div class="stage"><div class="heat" style="width:420px;height:420px;left:0;top:220px"></div><div class="ph"><img src="IMG/ph-4c-home.jpg" alt="Aplikacja 4clubbers na telefonie"></div><i class="stage-line"></i></div><div class="case-t"><div><h3 class="h3">4clubbers</h3><p class="case-k">Aplikacja dla fanów muzyki klubowej</p><p class="case-d">Od katalogu wydarzeń z mapą po społeczność, z którą jedzie się na festiwal.</p></div><span class="case-go"><svg class="ic" xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" ><path d="M5 12h14" /><path d="m12 5 7 7-7 7" /></svg></span></div></div></div><div><p class="st-l">Fokus</p><div class="case case-n is-focus" aria-label="Karta realizacji|Realizacja=4clubbers, Stan=Fokus"><div class="stage"><div class="heat" style="width:420px;height:420px;left:0;top:220px"></div><div class="ph"><img src="IMG/ph-4c-home.jpg" alt="Aplikacja 4clubbers na telefonie"></div><i class="stage-line"></i></div><div class="case-t"><div><h3 class="h3">4clubbers</h3><p class="case-k">Aplikacja dla fanów muzyki klubowej</p><p class="case-d">Od katalogu wydarzeń z mapą po społeczność, z którą jedzie się na festiwal.</p></div><span class="case-go"><svg class="ic" xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" ><path d="M7 7h10v10" /><path d="M7 17 17 7" /></svg></span></div></div></div></div><p class="st-cap"><b>JCTP Academy</b>Strona szkoleń barberskich</p><div class="case-st wide"><div><p class="st-l">Domyślny</p><div class="case case-w " aria-label="Karta realizacji|Realizacja=JCTP Academy, Stan=Domyślny"><div class="stage"><div class="heat" style="width:560px;height:560px;left:120px;top:200px"></div><div class="sheet"><img src="IMG/jctp-d-hero.jpg" alt="Strona JCTP Academy na komputerze"></div><i class="stage-line"></i></div><div class="case-t"><div><h3 class="h3">JCTP Academy</h3><p class="case-k">Strona szkoleń barberskich</p><p class="case-d">Szkolenie, termin i zaliczka na jednej stronie.</p></div><span class="case-go"><svg class="ic" xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" ><path d="M7 7h10v10" /><path d="M7 17 17 7" /></svg></span></div></div></div><div><p class="st-l">Hover</p><div class="case case-w is-hover" aria-label="Karta realizacji|Realizacja=JCTP Academy, Stan=Hover"><div class="stage"><div class="heat" style="width:560px;height:560px;left:120px;top:200px"></div><div class="sheet"><img src="IMG/jctp-d-hero.jpg" alt="Strona JCTP Academy na komputerze"></div><i class="stage-line"></i></div><div class="case-t"><div><h3 class="h3">JCTP Academy</h3><p class="case-k">Strona szkoleń barberskich</p><p class="case-d">Szkolenie, termin i zaliczka na jednej stronie.</p></div><span class="case-go"><svg class="ic" xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" ><path d="M5 12h14" /><path d="m12 5 7 7-7 7" /></svg></span></div></div></div><div><p class="st-l">Fokus</p><div class="case case-w is-focus" aria-label="Karta realizacji|Realizacja=JCTP Academy, Stan=Fokus"><div class="stage"><div class="heat" style="width:560px;height:560px;left:120px;top:200px"></div><div class="sheet"><img src="IMG/jctp-d-hero.jpg" alt="Strona JCTP Academy na komputerze"></div><i class="stage-line"></i></div><div class="case-t"><div><h3 class="h3">JCTP Academy</h3><p class="case-k">Strona szkoleń barberskich</p><p class="case-d">Szkolenie, termin i zaliczka na jednej stronie.</p></div><span class="case-go"><svg class="ic" xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" ><path d="M7 7h10v10" /><path d="M7 17 17 7" /></svg></span></div></div></div></div></section>
+<section class="b" aria-label="08 Formularz"><div class="b-h"><h2 class="h2">Formularz</h2><p>Etykieta zawsze nad polem. Pola opcjonalne są podpisane. Błąd mówi, co poprawić, i pokazuje przykład.</p></div><p class="st-cap"><b>Wybór</b>Czego potrzebujesz? Jedna odpowiedź.</p><div class="st-row wht"><div class="st"><p class="st-l">Domyślny</p><span class="chip " aria-label="Wybór|Stan=Domyślny">Sklep</span></div><div class="st"><p class="st-l">Hover</p><span class="chip is-hover" aria-label="Wybór|Stan=Hover">Sklep</span></div><div class="st"><p class="st-l">Wybrany</p><span class="chip is-on" aria-label="Wybór|Stan=Wybrany">Sklep</span></div><div class="st"><p class="st-l">Fokus</p><span class="chip is-focus" aria-label="Wybór|Stan=Fokus">Sklep</span></div><div class="st"></div></div><p class="st-cap"><b>Pole</b>Wysokość 54 px.</p><div class="st-row wht"><div class="st"><p class="st-l">Domyślne</p><div class="f" style="width:100%" aria-label="Pole|Rozmiar=Jedna linia, Stan=Domyślne"><span class="lb">E-mail</span><div class="in "></div></div></div><div class="st"><p class="st-l">Hover</p><div class="f" style="width:100%" aria-label="Pole|Rozmiar=Jedna linia, Stan=Hover"><span class="lb">E-mail</span><div class="in is-hover"></div></div></div><div class="st"><p class="st-l">Fokus</p><div class="f" style="width:100%" aria-label="Pole|Rozmiar=Jedna linia, Stan=Fokus"><span class="lb">E-mail</span><div class="in is-focus">jan@firma</div></div></div><div class="st"><p class="st-l">Wypełnione</p><div class="f" style="width:100%" aria-label="Pole|Rozmiar=Jedna linia, Stan=Wypełnione"><span class="lb">E-mail</span><div class="in is-fill">jan@firma.pl</div></div></div><div class="st"><p class="st-l">Błąd</p><div class="f" style="width:100%" aria-label="Pole|Rozmiar=Jedna linia, Stan=Błąd"><span class="lb">E-mail</span><div class="in is-err">jan@firma</div><span class="f-err">Podaj poprawny adres, np. jan@firma.pl</span></div></div></div><p class="st-cap"><b>Pole na dłuższy tekst</b>Wysokość 116 px.</p><div class="st-row wht"><div class="st"><p class="st-l">Domyślne</p><div class="f" style="width:100%" aria-label="Pole|Rozmiar=Wiele linii, Stan=Domyślne"><span class="lb">Wiadomość</span><div class="in ta ">Co chcesz zbudować albo poprawić?</div></div></div><div class="st"><p class="st-l">Hover</p><div class="f" style="width:100%" aria-label="Pole|Rozmiar=Wiele linii, Stan=Hover"><span class="lb">Wiadomość</span><div class="in ta is-hover">Co chcesz zbudować albo poprawić?</div></div></div><div class="st"><p class="st-l">Fokus</p><div class="f" style="width:100%" aria-label="Pole|Rozmiar=Wiele linii, Stan=Fokus"><span class="lb">Wiadomość</span><div class="in ta is-focus">Sklep z biżuterią, start w marcu</div></div></div><div class="st"><p class="st-l">Wypełnione</p><div class="f" style="width:100%" aria-label="Pole|Rozmiar=Wiele linii, Stan=Wypełnione"><span class="lb">Wiadomość</span><div class="in ta is-fill">Sklep z biżuterią, start w marcu.</div></div></div><div class="st"><p class="st-l">Błąd</p><div class="f" style="width:100%" aria-label="Pole|Rozmiar=Wiele linii, Stan=Błąd"><span class="lb">Wiadomość</span><div class="in ta is-err"></div><span class="f-err">Napisz chociaż jedno zdanie o projekcie.</span></div></div></div><p class="st-cap"><b>Zgoda</b>Nigdy nie jest zaznaczona domyślnie.</p><div class="st-row wht"><div class="st"><p class="st-l">Domyślny</p><div class="ck " style="margin-top:0" aria-label="Zgoda|Stan=Domyślny"><i></i><span>Zgadzam się na kontakt w sprawie mojego zapytania.</span></div></div><div class="st"><p class="st-l">Hover</p><div class="ck is-hover" style="margin-top:0" aria-label="Zgoda|Stan=Hover"><i></i><span>Zgadzam się na kontakt w sprawie mojego zapytania.</span></div></div><div class="st"><p class="st-l">Zaznaczony</p><div class="ck is-on" style="margin-top:0" aria-label="Zgoda|Stan=Zaznaczony"><i><svg class="ic" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" ><path d="M20 6 9 17l-5-5" /></svg></i><span>Zgadzam się na kontakt w sprawie mojego zapytania.</span></div></div><div class="st"><p class="st-l">Fokus</p><div class="ck is-focus" style="margin-top:0" aria-label="Zgoda|Stan=Fokus"><i></i><span>Zgadzam się na kontakt w sprawie mojego zapytania.</span></div></div><div class="st"></div></div><div class="ds-spec"><div><b>Fokus</b><p>Ciemna obwódka i niebieski pierścień 2 px z białym odstępem.</p></div><div><b>Błąd</b><p>Czerwona obwódka 2 px i komunikat pod polem. Kolor nigdy nie jest jedynym sygnałem.</p></div><div><b>Podpowiedź</b><p>Szary tekst w polu to przykład, nie etykieta. Etykieta zostaje nad polem.</p></div><div><b>Wysyłka</b><p>Przycisk nazywa to, co się stanie: „Wyślij zapytanie”.</p></div></div></section>
+<section class="b" style="background:var(--t-peach)" aria-label="09 Pytania"><div class="b-h"><h2 class="h2">Pytania</h2><p>Pod kursorem wiersz jaśnieje, a plus obraca się o 90 stopni. Po otwarciu zmienia się w minus.</p></div><div class="q-st"><p class="st-l">Zamknięte</p><div class="qa" style="border-top:0"><div class="q " aria-label="Pytanie|Stan=Zamknięte"><div class="q-h"><h3 class="h4">Czy cena może wzrosnąć w trakcie projektu?</h3><span class="q-i"><svg class="ic" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" ><path d="M5 12h14" /><path d="M12 5v14" /></svg></span></div><i class="q-ln"></i></div></div></div><div class="q-st"><p class="st-l">Hover</p><div class="qa" style="border-top:0"><div class="q is-hover" aria-label="Pytanie|Stan=Hover"><div class="q-h"><h3 class="h4">Czy cena może wzrosnąć w trakcie projektu?</h3><span class="q-i"><svg class="ic" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" ><path d="M5 12h14" /><path d="M12 5v14" /></svg></span></div><i class="q-ln"></i></div></div></div><div class="q-st"><p class="st-l">Otwarte</p><div class="qa" style="border-top:0"><div class="q is-open" aria-label="Pytanie|Stan=Otwarte"><div class="q-h"><h3 class="h4">Czy cena może wzrosnąć w trakcie projektu?</h3><span class="q-i"><svg class="ic" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" ><path d="M5 12h14" /></svg></span></div><p class="q-a">Po ustaleniu zakresu cena jest stała. Zmienia się tylko wtedy, gdy Ty zdecydujesz się rozszerzyć zakres.</p><i class="q-ln"></i></div></div></div><div class="q-st"><p class="st-l">Fokus</p><div class="qa" style="border-top:0"><div class="q is-focus" aria-label="Pytanie|Stan=Fokus"><div class="q-h"><h3 class="h4">Czy cena może wzrosnąć w trakcie projektu?</h3><span class="q-i"><svg class="ic" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" ><path d="M5 12h14" /><path d="M12 5v14" /></svg></span></div><i class="q-ln"></i></div></div></div></section>
+<section class="b b-k" aria-label="10 Znaczniki i notatki"><div class="b-h"><h2 class="h2">Znaczniki i notatki</h2><p>Tak opisujemy prawdziwe ekrany. Numer łączy miejsce na ekranie z wyjaśnieniem obok.</p></div>
+<div class="mk-row">
+<div><p class="st-l">Znacznik na krawędzi ekranu</p><span class="pin stat" aria-label="Znacznik|Typ=Biały">1</span></div>
+<div><p class="st-l">Znacznik z obwódką ciepła</p><span class="mk stat" aria-label="Znacznik|Typ=Ciepło"><b>2</b></span></div>
+<div><p class="st-l">Dymek z pytaniem klienta</p><div class="note stat" aria-label="Dymek|"><b>Co mam zrobić?</b><span>Jeden przycisk: „Odkryj kolekcję”.</span></div></div>
+<div><p class="st-l">Notatka UX, strona komentuje samą siebie</p><aside class="uxn" aria-label="Notatka UX|Tło=Ciemne"><i></i><div><b style="color:#fff">Notatka UX</b><span style="color:var(--on-k2)">Ceny stoją przy usługach. Nie trzeba o nie pytać.</span></div></aside></div>
+<div><p class="st-l">Ocena przy obietnicy</p><p class="rate" style="margin:0" aria-label="Ocena|"><span class="stars"><svg class="ic" xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" ><path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.12 2.12 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.12 2.12 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.12 2.12 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.12 2.12 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.12 2.12 0 0 0 1.597-1.16z" /></svg><svg class="ic" xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" ><path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.12 2.12 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.12 2.12 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.12 2.12 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.12 2.12 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.12 2.12 0 0 0 1.597-1.16z" /></svg><svg class="ic" xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" ><path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.12 2.12 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.12 2.12 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.12 2.12 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.12 2.12 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.12 2.12 0 0 0 1.597-1.16z" /></svg><svg class="ic" xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" ><path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.12 2.12 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.12 2.12 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.12 2.12 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.12 2.12 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.12 2.12 0 0 0 1.597-1.16z" /></svg><svg class="ic" xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" ><path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.12 2.12 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.12 2.12 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.12 2.12 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.12 2.12 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.12 2.12 0 0 0 1.597-1.16z" /></svg></span><span><b>5,0</b> w Google</span></p></div>
+</div></section>
+<section class="b b-k" aria-label="11 Ruch"><div class="b-h"><h2 class="h2">Ruch</h2><p>Nic nie rusza się samo. Element odpowiada na kursor, dotyk albo klawiaturę i od razu pokazuje, co się zmieniło.</p></div>
+<div class="mo"><div><b>160 ms</b><span>Kolor tekstu, tła i obrysu.</span></div><div><b>180 ms</b><span>Obwódka ciepła na przyciskach.</span></div><div><b>240 ms</b><span>Poświata i przesunięcie strzałek.</span></div><div><b>280 ms</b><span>Linie pod linkami, obrót ikon.</span></div><div><b>500 ms</b><span>Uniesienie ekranu w karcie realizacji.</span></div></div>
+<div class="ds-spec"><div><b>Krzywa</b><p>cubic-bezier(.2, .7, .2, 1). Szybki start, miękkie hamowanie.</p></div><div><b>Hero</b><p>Plama ciepła za telefonem podąża za kursorem z opóźnieniem 600 ms i zostawia gasnący ślad.</p></div><div><b>Mniej ruchu</b><p>Przy ustawieniu systemowym „ogranicz ruch” zostają tylko zmiany koloru.</p></div><div><b>Dotyk</b><p>Na telefonie nie ma stanu hover. Wciśnięcie pokazuje skala 97,5% i obwódka ciepła.</p></div></div></section>
+<section class="b" aria-label="12 Siatka, odstępy, zaokrąglenia"><div class="b-h"><h2 class="h2">Siatka, odstępy, zaokrąglenia</h2><p>Komputer: 12 kolumn, treść 1240 px, odstęp 24 px. Telefon: 4 kolumny, marginesy 24 px. Sekcje mają 136 px oddechu, na telefonie 76 px.</p></div><h3 class="ds-sub">Siatka 12 kolumn</h3><div class="grid-demo"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><h3 class="ds-sub">Odstępy</h3><div class="sp-row"><div><i style="height:4px"></i>4</div><div><i style="height:8px"></i>8</div><div><i style="height:12px"></i>12</div><div><i style="height:16px"></i>16</div><div><i style="height:24px"></i>24</div><div><i style="height:32px"></i>32</div><div><i style="height:40px"></i>40</div><div><i style="height:56px"></i>56</div><div><i style="height:72px"></i>72</div><div><i style="height:96px"></i>96</div><div><i style="height:136px"></i>136</div></div><h3 class="ds-sub">Zaokrąglenia rosną z wielkością elementu</h3><div class="rad-row"><div><i style="border-radius:12px"></i>Dymek, pole wyboru<br>12 px</div><div><i style="border-radius:14px"></i>Pole, ekran komputera<br>14 px</div><div><i style="border-radius:22px"></i>Wiersz pod kursorem<br>22 px</div><div><i style="border-radius:28px"></i>Scena, ekran telefonu<br>28 px</div><div><i style="border-radius:32px"></i>Formularz, panele<br>32 px</div><div><i style="border-radius:38px"></i>Telefon w hero<br>38 px</div><div><i style="border-radius:42px;height:84px"></i>Przycisk<br>pełne</div></div></section></body></html>
